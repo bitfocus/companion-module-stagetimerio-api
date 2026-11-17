@@ -71,6 +71,7 @@ Refer to the [Companion Module Base Wiki](https://github.com/bitfocus/companion-
    gh release create vX.Y.Z -R bitfocus/companion-module-stagetimerio-api --notes-file notes.md
    ```
    Publishing the release starts `.github/workflows/release.yaml`. It builds the module and attaches `stagetimerio-api-X.Y.Z.tgz` to the release. To build again, re-run the workflow in the Actions tab.
+   Then update the [Companion docs page](https://stagetimer.io/docs/integration-with-streamdeck-companion/) in `stagetimer-landing`: the version badge, and the version, file name, size and link of the module download.
 
 5. **Submit via Developer Portal:**
    - Go to the [Bitfocus Developer Portal](https://developer.bitfocus.io/) and log in with GitHub
