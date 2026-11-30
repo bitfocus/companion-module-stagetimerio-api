@@ -1,6 +1,13 @@
 # Changelog
 
 
+## v3.0.0
+
+Changes:
+- Requires Companion 5.0 or later. The module now uses version 2 of the Companion module API, so action and feedback fields can also be set with expressions.
+- `Timer: Create new timer` and `Timer: Update timer` no longer send an empty Name, Speaker, Notes, Start time or Finish time, and `Message: Create new message` no longer sends an empty Message text. An empty field leaves the value unchanged. To clear the Name, Speaker and Notes of a timer, check the new option "Clear empty Name, Speaker and Notes" in `Timer: Update timer`.
+- The Room ID of `Utility: Switch room` can be typed in lower case or with spaces around it, as before. Companion now checks the field before the action runs.
+
 ## v2.8.0
 
 New features:
