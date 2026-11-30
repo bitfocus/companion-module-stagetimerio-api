@@ -33,7 +33,18 @@
 // Module types
 //
 
-/** @typedef {import('./index.js').ModuleInstance} ModuleInstance */
+/** @typedef {import('./index.js').default} ModuleInstance */
+
+/**
+ * Type arguments of the module instance (@companion-module/base v2)
+ *
+ * @typedef {object} ModuleSchema
+ * @property {StagetimerConfig} config
+ * @property {undefined} secrets
+ * @property {Record<string, { options: CompanionOptionValues }>} actions
+ * @property {Record<string, { type: 'boolean' | 'advanced', options: CompanionOptionValues }>} feedbacks
+ * @property {import('@companion-module/base').CompanionVariableValues} variables
+ */
 
 /**
  * Module configuration

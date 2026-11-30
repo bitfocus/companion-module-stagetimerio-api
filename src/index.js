@@ -1,4 +1,4 @@
-import { InstanceBase, runEntrypoint, InstanceStatus } from '@companion-module/base'
+import { InstanceBase, InstanceStatus } from '@companion-module/base'
 import { initialConfig, validateConfig, configFields } from './config.js'
 import { initialState, updateConnectionState, updateMessageState, startClock, stopClock } from './state.js'
 import { ApiClient } from './api.js'
@@ -7,11 +7,14 @@ import { loadActions } from './actions.js'
 import { loadFeedbacks } from './feedbacks.js'
 import { loadVariables } from './variables.js'
 import { loadPresets } from './presets.js'
+import { UpgradeScripts } from './upgrades.js'
+
+export { UpgradeScripts }
 
 /**
- * @extends {InstanceBase<StagetimerConfig>}
+ * @extends {InstanceBase<ModuleSchema>}
  */
-export class ModuleInstance extends InstanceBase {
+export default class ModuleInstance extends InstanceBase {
 
   config = initialConfig
   state = initialState
@@ -83,5 +86,3 @@ export class ModuleInstance extends InstanceBase {
     stopClock()
   }
 }
-
-runEntrypoint(ModuleInstance, [])
