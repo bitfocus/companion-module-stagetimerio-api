@@ -197,6 +197,7 @@ function generateFeedbacks (instance) {
       name: 'Group color',
       description: 'Background in the color of the timer\'s group. No change outside a group',
       type: 'advanced',
+      affectedProperties: ['bgcolor', 'color'],
       options: [{
         type: 'dropdown',
         id: 'timer',
