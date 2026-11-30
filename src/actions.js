@@ -67,8 +67,9 @@ const actionOptions = {
       type: 'textinput',
       label: 'Room ID',
       useVariables: true,
-      required: true,
-      regex: '/^[A-Z0-9]{8}$/',
+      minLength: 1,
+      // Companion checks this before the callback runs, and the callback trims and upper-cases
+      regex: '/^\\s*[A-Za-z0-9]{8}\\s*$/',
       tooltip: 'The 8-character Room ID to switch to.',
     },
   ],
@@ -87,7 +88,7 @@ const actionOptions = {
       type: 'textinput',
       label: 'Amount',
       default: '1m',
-      required: true,
+      minLength: 1,
       tooltip: 'An amount of time specified by a number followed by a divison of time. Eg. `5s` for 5 seconds, `10m` for 10 minutes, etc.',
     },
   ],
@@ -130,6 +131,15 @@ const actionOptions = {
       tooltip: 'The ID of the timer you want to target. Takes precedence over the timer index. Tip: Use `$(stagetimer:currentTimerId)` to target the currently selected timer.',
     },
   ],
+  timerUpdate: [
+    {
+      id: 'clear_empty',
+      type: 'checkbox',
+      label: 'Clear empty Name, Speaker and Notes',
+      default: false,
+      tooltip: 'Empty text fields leave the timer unchanged. Check this to clear the timer\'s Name, Speaker and Notes when these fields are empty.',
+    },
+  ],
   timerCreate: [
     {
       id: 'name',
@@ -154,7 +164,6 @@ const actionOptions = {
       type: 'number',
       label: 'Hours',
       default: 0,
-      required: false,
       min: 0,
       max: 999,
       tooltip: 'Duration (hours).',
@@ -164,7 +173,6 @@ const actionOptions = {
       type: 'number',
       label: 'Minutes',
       default: 10,
-      required: false,
       min: 0,
       max: 59,
       tooltip: 'Duration (minutes).',
@@ -174,7 +182,6 @@ const actionOptions = {
       type: 'number',
       label: 'Seconds',
       default: 0,
-      required: false,
       min: 0,
       max: 59,
       tooltip: 'Duration (seconds).',
@@ -184,7 +191,6 @@ const actionOptions = {
       type: 'number',
       label: 'Wrap up, yellow',
       default: 60,
-      required: false,
       min: 0,
       max: 9999,
       tooltip: 'Yellow wrap-up time (in seconds from the end).',
@@ -194,7 +200,6 @@ const actionOptions = {
       type: 'number',
       label: 'Wrap up, red',
       default: 15,
-      required: false,
       min: 0,
       max: 9999,
       tooltip: 'Red wrap-up time (in seconds from the end).',
@@ -541,7 +546,7 @@ export function loadActions (instance) {
     [actionIdType.update_timer]: {
       name: 'Timer: Update timer',
       description: 'Update an existing timer in the room',
-      options: [...actionOptions.timer, ...actionOptions.timerCreate],
+      options: [...actionOptions.timer, ...actionOptions.timerUpdate, ...actionOptions.timerCreate],
       callback: actionCallback,
     },
 
@@ -645,6 +650,9 @@ async function sendActionToApi ({ actionId, options }) {
   // Make sure only one of `index` and `timer_id`/`message_id` is sent
   resolveTargetParams(params)
 
+  // Empty text fields mean "leave unchanged", unless `clear_empty` is checked
+  dropEmptyTextParams(params)
+
   // Convert label options to labels array format
   convertLabelsToApiFormat(params)
 
@@ -690,6 +698,32 @@ export function resolveTargetParams (params) {
   }
 
   if (params.timer_id || params.message_id) delete params.index
+}
+
+/** Text fields of the create and update actions that are only sent when they have a value */
+const optionalTextParams = ['name', 'speaker', 'notes', 'start_time', 'finish_time', 'text']
+
+/** Text fields that `Timer: Update timer` clears when `clear_empty` is checked */
+const clearableTextParams = ['name', 'speaker', 'notes']
+
+/**
+ * Companion gives a v2 module an empty string for every empty text field, so
+ * an empty field and a field the user never touched look the same. Both leave
+ * the timer or message unchanged. With `clear_empty`, the empty Name, Speaker
+ * and Notes are sent, and the API clears them. Modifies the params object in place.
+ *
+ * @param {object} params
+ * @returns {void}
+ */
+export function dropEmptyTextParams (params) {
+  const clearEmpty = params.clear_empty === true
+  delete params.clear_empty
+
+  for (const key of optionalTextParams) {
+    if (params[key] !== '') continue
+    if (clearEmpty && clearableTextParams.includes(key)) continue
+    delete params[key]
+  }
 }
 
 /**

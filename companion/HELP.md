@@ -78,7 +78,7 @@ The following Actions are available:
 - **Timer: Create new timer**
     Create a new timer in the room
 - **Timer: Update timer**
-    Update an existing timer in the room
+    Update an existing timer in the room. Empty text fields leave the timer unchanged. To clear the Name, Speaker and Notes, leave them empty and check "Clear empty Name, Speaker and Notes".
 
 The `Timer: *` and `Message: *` actions target either an index (position in the list, starting at 1) or an ID. Use one or the other — if both fields are filled, the ID wins. Both fields accept variables, so setting `Timer ID` to `$(stagetimer:currentTimerId)` and clearing `Timer index` targets the currently selected timer.
 
