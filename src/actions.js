@@ -712,7 +712,7 @@ const clearableTextParams = ['name', 'speaker', 'notes']
  * the timer or message unchanged. With `clear_empty`, the empty Name, Speaker
  * and Notes are sent, and the API clears them. Modifies the params object in place.
  *
- * @param {object} params
+ * @param {Record<string, any>} params
  * @returns {void}
  */
 export function dropEmptyTextParams (params) {
