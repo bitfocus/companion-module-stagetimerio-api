@@ -77,7 +77,7 @@ export const variableType = {
   currentMessageColor: 'currentMessageColor',
 }
 
-/** @type {CompanionVariableDefinition[]} */
+/** @type {{ variableId: string, name: string }[]} */
 const variables = [
   // Room
   { variableId: variableType.roomId, name: 'Room ID' },
@@ -154,5 +154,6 @@ const variables = [
  * @returns {void}
  */
 export function loadVariables (instance) {
-  instance.setVariableDefinitions([...variables, ...fieldVariableDefinitions(instance.fieldSlugs)])
+  const definitions = [...variables, ...fieldVariableDefinitions(instance.fieldSlugs)]
+  instance.setVariableDefinitions(Object.fromEntries(definitions.map(({ variableId, name }) => [variableId, { name }])))
 }

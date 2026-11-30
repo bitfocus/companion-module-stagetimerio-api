@@ -51,7 +51,7 @@ export const configFields = [
     id: 'roomId',
     label: 'Room ID',
     regex: roomIdRegExp.toString(),
-    required: true,
+    minLength: 1,
     default: 'YOUR-ID',
   },
   {
@@ -60,7 +60,7 @@ export const configFields = [
     id: 'apiKey',
     label: 'API Key',
     regex: apiKeyRegExp.toString(),
-    required: true,
+    minLength: 1,
     default: 'YOUR-KEY',
   },
   {
@@ -69,7 +69,7 @@ export const configFields = [
     id: 'apiUrl',
     label: 'API URL',
     regex: apiUrlRegExp.toString(),
-    required: true,
+    minLength: 1,
     default: 'https://api.stagetimer.io/v1/',
   },
 ]

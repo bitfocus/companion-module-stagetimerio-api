@@ -195,7 +195,7 @@ describe('state timer fields', () => {
     return {
       state: structuredClone(initialState),
       variables: {},
-      definitions: [],
+      definitions: {},
       fieldSlugs: new Set(),
       setVariableValues (values) { Object.assign(this.variables, values) },
       setVariableDefinitions (definitions) { this.definitions = definitions },
@@ -208,7 +208,7 @@ describe('state timer fields', () => {
     const instance = createInstance()
     updateNextTimerState.call(instance, { ...createEmptyTimerState(), fields: { 'VT image': 'a.png' } })
     equal(instance.variables['nextTimerField.vt_image'], 'a.png')
-    const ids = instance.definitions.map((definition) => definition.variableId)
+    const ids = Object.keys(instance.definitions)
     equal(ids.includes('nextTimerField.vt_image'), true)
     equal(ids.includes('currentTimerField.vt_image'), true)
     equal(ids.includes('nextTimerName'), true)
@@ -220,7 +220,7 @@ describe('state timer fields', () => {
     updateNextTimerState.call(instance, { ...createEmptyTimerState(), fields: { other: 1 } })
     equal(instance.variables['nextTimerField.vlc'], undefined)
     equal(instance.variables['nextTimerField.other'], 1)
-    equal(instance.definitions.some((definition) => definition.variableId === 'nextTimerField.vlc'), true)
+    equal('nextTimerField.vlc' in instance.definitions, true)
   })
 
   test('clears the value when the empty state replaces the timer', () => {
