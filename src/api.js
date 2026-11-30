@@ -82,7 +82,7 @@ export class ApiClient {
       return await response.json()
 
     } catch (error) {
-      if (!(error instanceof Error)) { throw new Error }
+      if (!(error instanceof Error)) { throw new Error(String(error), { cause: error }) }
       switch (error.name) {
         // Handle the timeout with a friendly message
         case 'TimeoutError':

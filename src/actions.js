@@ -654,7 +654,7 @@ async function sendActionToApi ({ actionId, options }) {
     instance.log('debug', `API response: ${message}`)
 
   } catch (error) {
-    if (!(error instanceof Error)) { throw new Error }
+    if (!(error instanceof Error)) { throw new Error(String(error), { cause: error }) }
     instance.log('error', error.toString())
   }
 }

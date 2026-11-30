@@ -69,7 +69,7 @@ export class ModuleInstance extends InstanceBase {
       startClock.call(this)
     } catch (error) {
       if(error instanceof Error) {
-        throw new Error(`Failed to start. Error: ${error.message}`)
+        throw new Error(`Failed to start. Error: ${error.message}`, { cause: error })
       }
     }
   }
