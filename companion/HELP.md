@@ -35,7 +35,7 @@ To use this module you need:
 
 There are multiple presets available for the most common actions, ready to drop into your button layout.
 
-The presets are organized into categories:
+The presets are organized into sections:
 
 - **Transport**: Start/Stop, Start, Stop, Reset, Previous, Next, Jump back/forward, Add/Subtract time
 - **Viewer**: Time display, Wrap-up indicator, Timer appearance, Current timer, Speaker, Labels, Current/next group, Timezone, Time of day, Flash, Blackout, ON AIR

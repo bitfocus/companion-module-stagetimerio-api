@@ -9,8 +9,9 @@ let presets = {}
 /**
  * Generates valid Companion Presets ({@link CompanionPresetDefinitions})
  *  from a custom declarative template ({@link PresetDefinitions}).
+ * Each template category becomes a section of the preset list.
  *
- * @returns {CompanionPresetDefinitions}
+ * @returns {{ structure: CompanionPresetSection[], presets: CompanionPresetDefinitions }}
  */
 function generatePresets () {
 
@@ -644,13 +645,21 @@ function generatePresets () {
     ],
   }
 
+  /** @type {CompanionPresetSection[]} */
+  const structure = []
+
   for (const [buttonCategory, buttons] of Object.entries(presets_template)) {
+
+    structure.push({
+      id: buttonCategory.toLowerCase(),
+      name: buttonCategory,
+      definitions: buttons.map((button) => button.name),
+    })
 
     for (const button of buttons) {
 
       presets[button.name] = {
-        type: 'button',
-        category: buttonCategory,
+        type: 'simple',
         name: button.name,
         steps: button.steps || [
           {
@@ -676,7 +685,7 @@ function generatePresets () {
     }
   }
 
-  return presets
+  return { structure, presets }
 }
 
 /**
@@ -704,8 +713,7 @@ export function getFeedbackDefaults (feedbackId, styleOverrides) {
  */
 export function loadPresets (instance) {
 
-  instance.setPresetDefinitions(
-    generatePresets(),
-  )
+  const { structure, presets } = generatePresets()
+  instance.setPresetDefinitions(structure, presets)
 
 }

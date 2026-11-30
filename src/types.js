@@ -14,6 +14,7 @@
 /** @typedef {import('@companion-module/base').CompanionButtonStyleProps} CompanionButtonStyleProps */
 
 /** @typedef {import('@companion-module/base').CompanionPresetDefinitions} CompanionPresetDefinitions */
+/** @typedef {import('@companion-module/base').CompanionPresetSection} CompanionPresetSection */
 /** @typedef {import('@companion-module/base').CompanionPresetFeedback} CompanionPresetFeedback */
 
 /** @typedef {import('@companion-module/base').CompanionVariableDefinition} CompanionVariableDefinition */
