@@ -4,7 +4,7 @@ This file gives guidance to coding agents that work in this repository.
 
 ## Project Overview
 
-This is a Bitfocus Companion module for controlling [Stagetimer.io](https://stagetimer.io/) timers remotely. It integrates with Companion v3 using the `@companion-module/base` framework.
+This is a Bitfocus Companion module for controlling [Stagetimer.io](https://stagetimer.io/) timers remotely. It integrates with Companion 5.0+ using the `@companion-module/base` framework (module API v2).
 
 ## Commands
 
@@ -25,11 +25,13 @@ ESLint is configured with:
 ## Architecture
 
 ### Module Entry Point (`src/index.js`)
-`ModuleInstance` extends `InstanceBase` from Companion and orchestrates:
+`ModuleInstance` (the default export) extends `InstanceBase` from Companion and orchestrates:
 - Configuration validation and updates
 - API client instantiation
 - Socket connection management
 - Loading of actions, feedbacks, variables, and presets
+
+It also exports `UpgradeScripts` from `src/upgrades.js`. Companion stores the index of the last script it ran, so only append to that list.
 
 ### Communication Layer
 - **`src/api.js`** - HTTP RPC client for Stagetimer.io API v1. Sends actions with query parameters to `/v1/` endpoints.

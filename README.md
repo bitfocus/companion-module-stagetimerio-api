@@ -26,9 +26,9 @@ Refer to the [Companion Module Base Wiki](https://github.com/bitfocus/companion-
 
 **Quick start:**
 
-1. Install Node.js 22 (recommended via [fnm](https://github.com/Schniz/fnm)):
+1. Install Node.js 26 (recommended via [fnm](https://github.com/Schniz/fnm)):
    ```sh
-   fnm install 22 && fnm use 22 && corepack enable
+   fnm install 26 && fnm use 26 && corepack enable
    ```
 
 2. Clone this repository into your Companion dev modules folder:
