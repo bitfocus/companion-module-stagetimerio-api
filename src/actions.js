@@ -166,6 +166,7 @@ const actionOptions = {
       default: 0,
       min: 0,
       max: 999,
+      clampValues: true,
       tooltip: 'Duration (hours).',
     },
     {
@@ -175,7 +176,9 @@ const actionOptions = {
       default: 10,
       min: 0,
       max: 59,
+      clampValues: true,
       tooltip: 'Duration (minutes).',
+      expressionDescription: 'Values above 59 are capped at 59. Put longer durations in Hours.',
     },
     {
       id: 'seconds',
@@ -184,7 +187,9 @@ const actionOptions = {
       default: 0,
       min: 0,
       max: 59,
+      clampValues: true,
       tooltip: 'Duration (seconds).',
+      expressionDescription: 'Values above 59 are capped at 59. Put longer durations in Minutes.',
     },
     {
       id: 'wrap_up_yellow',

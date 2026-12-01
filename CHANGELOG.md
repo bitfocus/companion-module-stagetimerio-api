@@ -6,6 +6,7 @@
 Changes:
 - Requires Companion 5.0 or later. The module now uses version 2 of the Companion module API, so action and feedback fields can also be set with expressions.
 - `Timer: Create new timer` and `Timer: Update timer` no longer send an empty Name, Speaker, Notes, Start time or Finish time, and `Message: Create new message` no longer sends an empty Message text. An empty field leaves the value unchanged. To clear the Name, Speaker and Notes of a timer, check the new option "Clear empty Name, Speaker and Notes" in `Timer: Update timer`.
+- In `Timer: Create new timer` and `Timer: Update timer`, an expression for Hours, Minutes or Seconds that is out of range is capped: Minutes and Seconds at 0 to 59, Hours at 0 to 999. For example, 90 minutes becomes 59; put longer durations in Hours. On the other number fields, an out-of-range expression skips the action and Companion logs the error.
 - The Room ID of `Utility: Switch room` can be typed in lower case or with spaces around it, as before. An empty or invalid Room ID, for example from an empty variable, is now ignored and logged, and the connection stays in its current room. Before, it replaced the Room ID in the connection settings.
 
 ## v2.8.0

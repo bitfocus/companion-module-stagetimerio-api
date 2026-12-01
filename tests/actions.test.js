@@ -213,9 +213,21 @@ describe('action callbacks with v2 option values', () => {
     deepEqual([calls, instance.config.roomId, warnings.length], [[], 'AAAAAAAA', invalid.length])
   })
 
-  test('number fields reject out-of-range values instead of capping them', () => {
+  test('only Hours, Minutes and Seconds cap out-of-range values, the other number fields reject them', () => {
     const { definitions } = setup()
-    const capped = Object.entries(definitions).flatMap(([id, def]) => def.options.filter((f) => f.type === 'number' && 'clampValues' in f).map((f) => `${id}.${f.id}`))
-    deepEqual(capped, [])
+    const numberFields = Object.entries(definitions).flatMap(([id, def]) => def.options.filter((f) => f.type === 'number').map((f) => ({ key: `${id}.${f.id}`, field: f })))
+    const capped = numberFields.filter(({ field }) => field.clampValues).map(({ key }) => key).sort()
+
+    const duration = ['hours', 'minutes', 'seconds']
+    const expected = [actionIdType.create_timer, actionIdType.update_timer].flatMap((id) => duration.map((f) => `${id}.${f}`)).sort()
+    deepEqual(capped, expected)
+  })
+
+  test('Minutes and Seconds say in expression mode that values above 59 are capped', () => {
+    const { definitions } = setup()
+    for (const id of [actionIdType.create_timer, actionIdType.update_timer]) {
+      const notes = definitions[id].options.filter((f) => ['minutes', 'seconds'].includes(f.id)).map((f) => [f.max, /above 59 are capped at 59/.test(f.expressionDescription ?? '')])
+      deepEqual(notes, [[59, true], [59, true]], id)
+    }
   })
 })
