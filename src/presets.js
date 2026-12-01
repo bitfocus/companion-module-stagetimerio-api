@@ -524,9 +524,9 @@ function generatePresets () {
         name: 'Create timer',
         actionId: actionIdType.create_timer,
         actionOptions: {
-          hours: 0,
-          minutes: 10,
-          seconds: 0,
+          hours: '0',
+          minutes: '10',
+          seconds: '0',
           wrap_up_yellow: 60,
           wrap_up_red: 15,
           appearance: 0,

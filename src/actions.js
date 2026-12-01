@@ -151,33 +151,27 @@ const actionOptions = {
     },
     {
       id: 'hours',
-      type: 'number',
+      type: 'textinput',
       label: 'Hours',
-      default: 0,
-      required: false,
-      min: 0,
-      max: 999,
-      tooltip: 'Duration (hours).',
+      default: '0',
+      useVariables: true,
+      tooltip: 'Duration (hours). A whole number, or a variable that holds one.',
     },
     {
       id: 'minutes',
-      type: 'number',
+      type: 'textinput',
       label: 'Minutes',
-      default: 10,
-      required: false,
-      min: 0,
-      max: 59,
-      tooltip: 'Duration (minutes).',
+      default: '10',
+      useVariables: true,
+      tooltip: 'Duration (minutes). A whole number, or a variable that holds one.',
     },
     {
       id: 'seconds',
-      type: 'number',
+      type: 'textinput',
       label: 'Seconds',
-      default: 0,
-      required: false,
-      min: 0,
-      max: 59,
-      tooltip: 'Duration (seconds).',
+      default: '0',
+      useVariables: true,
+      tooltip: 'Duration (seconds). A whole number, or a variable that holds one.',
     },
     {
       id: 'wrap_up_yellow',
@@ -598,7 +592,62 @@ export function loadActions (instance) {
     },
   }
 
+  // Companion (base 1.x) does not resolve variables in option values, the module has to
+  for (const action of Object.values(all_actions)) {
+    const { callback, options: fields } = action
+    action.callback = async (event, context) => callback({
+      ...event,
+      options: await parseVariableOptions(fields, event.options, (text) => context.parseVariablesInString(text)),
+    }, context)
+  }
+
   instance.setActionDefinitions(all_actions)
+}
+
+/**
+ * Resolves variables in the option values of fields that have `useVariables` set.
+ * Other fields keep their value as is.
+ *
+ * @param {SomeCompanionActionInputField[]} fields
+ * @param {CompanionOptionValues} options
+ * @param {(text: string) => Promise<string>} parse
+ * @returns {Promise<CompanionOptionValues>}
+ */
+export async function parseVariableOptions (fields, options, parse) {
+  const parsed = { ...options }
+  for (const field of fields) {
+    if (!('useVariables' in field) || !field.useVariables) continue
+    const value = parsed[field.id]
+    if (typeof value === 'string' && value.includes('$(')) {
+      parsed[field.id] = await parse(value)
+    }
+  }
+  return parsed
+}
+
+/**
+ * Turns the `hours`, `minutes` and `seconds` params into whole numbers.
+ * They are text fields so they can hold variables. Blank values are dropped,
+ * like a cleared number field. Modifies the params object in place.
+ *
+ * @param {object} params
+ * @returns {void}
+ * @throws {Error} when a value is not a whole number of 0 or more
+ */
+export function normalizeDurationParams (params) {
+  for (const key of ['hours', 'minutes', 'seconds']) {
+    if (!(key in params)) continue
+    const raw = String(params[key]).trim()
+    if (raw === '') {
+      delete params[key]
+      continue
+    }
+    const value = Number(raw)
+    if (!Number.isInteger(value) || value < 0) {
+      throw new Error(`Invalid ${key}: "${raw}". Use a whole number of 0 or more.`)
+    }
+    params[key] = value
+  }
 }
 
 /**
@@ -649,6 +698,9 @@ async function sendActionToApi ({ actionId, options }) {
   convertLabelsToApiFormat(params)
 
   try {
+    normalizeDurationParams(params)
+
+
     const { message } = await instance.apiClient.send(actionId, params)
 
     instance.log('debug', `API response: ${message}`)
