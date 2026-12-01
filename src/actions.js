@@ -1,4 +1,4 @@
-import { messageColorDropdownOptions, timerAppearanceDropdownOptions, timerAppearances, timerTriggers, timerTriggersDropdownOptions, timerTypes, timerTypesDropdownOptions } from './config.js'
+import { messageColorDropdownOptions, roomIdRegExp, timerAppearanceDropdownOptions, timerAppearances, timerTriggers, timerTriggersDropdownOptions, timerTypes, timerTypesDropdownOptions } from './config.js'
 
 /**
  * Enum of Action IDs allowed by Stagetimer.io API (v1)
@@ -68,7 +68,7 @@ const actionOptions = {
       label: 'Room ID',
       useVariables: true,
       minLength: 1,
-      // Companion checks this before the callback runs, and the callback trims and upper-cases
+      // Lower case and surrounding spaces are fine: switchRoom() trims and upper-cases the ID, then checks it
       regex: '/^\\s*[A-Za-z0-9]{8}\\s*$/',
       tooltip: 'The 8-character Room ID to switch to.',
     },
@@ -607,15 +607,20 @@ export function loadActions (instance) {
 }
 
 /**
- * Switches the active room by updating the module config
+ * Switches the active room by updating the module config. An invalid Room ID,
+ * for example from an empty variable, is logged and leaves the config unchanged.
  *
  * @this {ModuleInstance}
  * @param {CompanionActionEvent} event
- * @returns {void}
+ * @returns {Promise<void>}
  */
 async function switchRoom ({ options }) {
   const instance = this
-  const roomId = String(options.room_id).trim().toUpperCase()
+  const roomId = String(options.room_id ?? '').trim().toUpperCase()
+  if (!roomIdRegExp.test(roomId)) {
+    instance.log('warn', `Switch room: "${roomId}" is not a valid 8-character Room ID, keeping room ${instance.config.roomId}`)
+    return
+  }
   if (roomId === instance.config.roomId) return
   instance.log('info', `Switching room to ${roomId}`)
   const newConfig = { ...instance.config, roomId }

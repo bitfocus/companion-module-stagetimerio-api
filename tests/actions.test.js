@@ -194,4 +194,28 @@ describe('action callbacks with v2 option values', () => {
 
     deepEqual([instance.saved.roomId, instance.configured.roomId], ['ABCD1234', 'ABCD1234'])
   })
+
+  test('Switch room ignores an invalid Room ID and keeps the current room', async () => {
+    const { definitions, instance } = setup()
+    instance.config = { roomId: 'AAAAAAAA', apiKey: 'k', apiUrl: 'https://api.stagetimer.io/v1/' }
+    const calls = []
+    const warnings = []
+    instance.saveConfig = (config) => { calls.push(['save', config.roomId]) }
+    instance.configure = async (config) => { calls.push(['configure', config.roomId]) }
+    instance.log = (level) => { if (level === 'warn') warnings.push(level) }
+
+    // An empty variable, a typo, an unresolved variable and a missing value
+    const invalid = ['', '   ', 'ABC123', '$(internal:custom_next_room)', undefined]
+    for (const room_id of invalid) {
+      await definitions[actionIdType.set_room].callback({ actionId: actionIdType.set_room, options: { room_id } })
+    }
+
+    deepEqual([calls, instance.config.roomId, warnings.length], [[], 'AAAAAAAA', invalid.length])
+  })
+
+  test('number fields reject out-of-range values instead of capping them', () => {
+    const { definitions } = setup()
+    const capped = Object.entries(definitions).flatMap(([id, def]) => def.options.filter((f) => f.type === 'number' && 'clampValues' in f).map((f) => `${id}.${f.id}`))
+    deepEqual(capped, [])
+  })
 })
