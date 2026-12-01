@@ -73,4 +73,4 @@ Refer to the [Companion Module Base Wiki](https://github.com/bitfocus/companion-
    - Click **Submit Version** and choose the git tag you just pushed
    - Mark as prerelease if applicable, then submit for review
 
-5. **Review:** Community volunteers review submissions. Once approved, the new version becomes available to Companion users (v4.0.0+).
+5. **Review:** Community volunteers review submissions. Once approved, the new version becomes available to Companion 5.0+ users.

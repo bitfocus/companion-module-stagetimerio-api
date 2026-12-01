@@ -45,7 +45,7 @@ The presets are organized into sections:
 Find a complete reference with button images in the Stagetimer docs:
 **[Controlling Stagetimer via Companion for Stream Deck](https://stagetimer.io/docs/integration-with-streamdeck-companion/#presets)**
 
-On Companion 5.0 or newer, you can also import a ready-made page with all Stagetimer buttons:
+You can also import a ready-made page with all Stagetimer buttons:
 **[Download Page Template](https://stagetimer.io/docs/integration-with-streamdeck-companion/#download-page-template)**
 
 ---

@@ -1,7 +1,7 @@
 {
   "name": "stagetimerio-api",
   "version": "3.0.0",
-  "description": "Stagetimer.io module for Companion v3",
+  "description": "Stagetimer.io module for Companion 5.0+",
   "main": "src/index.js",
   "type": "module",
   "scripts": {
