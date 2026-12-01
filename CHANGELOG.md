@@ -6,9 +6,6 @@
 New features:
 - The hours, minutes and seconds of the `Create timer` and `Update timer` actions accept variables, for example `$(internal:custom_minutes)`. Use it to build a number pad. Existing buttons are upgraded automatically.
 
-Fixes:
-- Variables in the Room ID, timer index, timer ID and message ID options are resolved. Before, the module sent the variable text to the API.
-
 
 ## v2.8.0
 

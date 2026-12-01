@@ -592,38 +592,11 @@ export function loadActions (instance) {
     },
   }
 
-  // Companion (base 1.x) does not resolve variables in option values, the module has to
-  for (const action of Object.values(all_actions)) {
-    const { callback, options: fields } = action
-    action.callback = async (event, context) => callback({
-      ...event,
-      options: await parseVariableOptions(fields, event.options, (text) => context.parseVariablesInString(text)),
-    }, context)
-  }
-
   instance.setActionDefinitions(all_actions)
 }
 
-/**
- * Resolves variables in the option values of fields that have `useVariables` set.
- * Other fields keep their value as is.
- *
- * @param {SomeCompanionActionInputField[]} fields
- * @param {CompanionOptionValues} options
- * @param {(text: string) => Promise<string>} parse
- * @returns {Promise<CompanionOptionValues>}
- */
-export async function parseVariableOptions (fields, options, parse) {
-  const parsed = { ...options }
-  for (const field of fields) {
-    if (!('useVariables' in field) || !field.useVariables) continue
-    const value = parsed[field.id]
-    if (typeof value === 'string' && value.includes('$(')) {
-      parsed[field.id] = await parse(value)
-    }
-  }
-  return parsed
-}
+/** Ids of the duration options of the Create/Update timer actions */
+export const durationOptionIds = ['hours', 'minutes', 'seconds']
 
 /**
  * Turns the `hours`, `minutes` and `seconds` params into whole numbers.
@@ -635,7 +608,7 @@ export async function parseVariableOptions (fields, options, parse) {
  * @throws {Error} when a value is not a whole number of 0 or more
  */
 export function normalizeDurationParams (params) {
-  for (const key of ['hours', 'minutes', 'seconds']) {
+  for (const key of durationOptionIds) {
     if (!(key in params)) continue
     const raw = String(params[key]).trim()
     if (raw === '') {
@@ -699,7 +672,6 @@ async function sendActionToApi ({ actionId, options }) {
 
   try {
     normalizeDurationParams(params)
-
 
     const { message } = await instance.apiClient.send(actionId, params)
 

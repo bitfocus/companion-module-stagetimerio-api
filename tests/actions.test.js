@@ -1,7 +1,7 @@
 import { describe, test } from 'node:test'
 import { deepEqual, throws } from 'node:assert/strict'
 
-import { assignTruthyOptionsToParams, normalizeDurationParams, parseVariableOptions, resolveTargetParams } from '../src/actions.js'
+import { assignTruthyOptionsToParams, normalizeDurationParams, resolveTargetParams } from '../src/actions.js'
 import { durationFieldsToText } from '../src/upgrades.js'
 
 /** Helper mirroring what sendActionToApi() does with the action options */
@@ -55,28 +55,6 @@ describe('actions.resolveTargetParams', () => {
 
   test('leaves other empty text fields untouched', () => {
     deepEqual(toParams({ index: '1', name: '', notes: '' }), { index: '1', name: '', notes: '' })
-  })
-})
-
-describe('actions.parseVariableOptions', () => {
-  const fields = [
-    { id: 'minutes', type: 'textinput', label: 'Minutes', useVariables: true },
-    { id: 'name', type: 'textinput', label: 'Name' },
-  ]
-  const parse = async (text) => text.replace('$(internal:custom_min)', '5')
-
-  test('resolves variables in fields with useVariables', async () => {
-    deepEqual(
-      await parseVariableOptions(fields, { minutes: '$(internal:custom_min)', name: 'Keynote' }, parse),
-      { minutes: '5', name: 'Keynote' },
-    )
-  })
-
-  test('leaves fields without useVariables alone', async () => {
-    deepEqual(
-      await parseVariableOptions(fields, { minutes: '3', name: '$(internal:custom_min)' }, parse),
-      { minutes: '3', name: '$(internal:custom_min)' },
-    )
   })
 })
 

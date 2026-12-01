@@ -1,4 +1,6 @@
-import { actionIdType } from './actions.js'
+import { actionIdType, durationOptionIds } from './actions.js'
+
+const durationActionIds = new Set([actionIdType.create_timer, actionIdType.update_timer])
 
 /**
  * Hours, minutes and seconds of the Create/Update timer actions changed from
@@ -7,25 +9,20 @@ import { actionIdType } from './actions.js'
  * @type {import('@companion-module/base').CompanionStaticUpgradeScript<any>}
  */
 export function durationFieldsToText (_context, { actions }) {
-  const durationActions = [actionIdType.create_timer, actionIdType.update_timer]
   const updatedActions = []
 
   for (const action of actions) {
-    if (!durationActions.includes(action.actionId)) continue
-    let changed = false
-    for (const key of ['hours', 'minutes', 'seconds']) {
-      if (typeof action.options[key] === 'number') {
-        action.options[key] = String(action.options[key])
-        changed = true
-      }
-    }
-    if (changed) updatedActions.push(action)
+    if (!durationActionIds.has(action.actionId)) continue
+    const numberKeys = durationOptionIds.filter((key) => typeof action.options[key] === 'number')
+    if (numberKeys.length === 0) continue
+    for (const key of numberKeys) action.options[key] = String(action.options[key])
+    updatedActions.push(action)
   }
 
   return { updatedConfig: null, updatedActions, updatedFeedbacks: [] }
 }
 
 /** Upgrade scripts run in order and are tracked by index: only ever append */
-export const upgradeScripts = [
+export const UpgradeScripts = [
   durationFieldsToText,
 ]
