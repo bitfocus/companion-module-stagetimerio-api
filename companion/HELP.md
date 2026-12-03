@@ -82,9 +82,9 @@ The following Actions are available:
 
 The hours, minutes, seconds and wrap-up times (yellow and red, in seconds from the end) of `Timer: Create new timer` and `Timer: Update timer` accept a whole number or a variable that holds one, for example `$(internal:custom_minutes)`. Use it to build a number pad. Minutes and seconds above 59 are fine: 90 minutes is a 90-minute timer.
 
-`Timer: Update timer` only changes the fields you fill in. An empty field keeps the timer's current value. To clear the name, speaker, notes, start time or finish time, leave it empty and turn on `Clear empty fields`.
+`Timer: Update timer` only changes the fields you fill in. An empty field keeps the timer's current value. To clear the name, speaker, notes, start time or finish time, leave it empty and turn on `Clear empty fields`. A dropdown on `(Unchanged)` keeps the timer's current value.
 
-The `Timer: *` and `Message: *` actions target either an index (position in the list, starting at 1) or an ID. Use one or the other — if both fields are filled, the ID wins. Both fields accept variables, so setting `Timer ID` to `$(stagetimer:currentTimerId)` and clearing `Timer index` targets the currently selected timer.
+The `Timer: *` and `Message: *` actions target either an index or an ID. A timer index is the cue number the controller shows, starting at 1. In a group it has a dot, like `2.1`. A message index is the position in the list, starting at 1. Use one or the other — if both fields are filled, the ID wins. Both fields accept variables, so setting `Timer ID` to `$(stagetimer:currentTimerId)` and clearing `Timer index` targets the currently selected timer.
 
 **Transport actions:**
 

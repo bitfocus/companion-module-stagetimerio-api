@@ -1,7 +1,7 @@
 import { describe, test } from 'node:test'
 import { deepEqual, equal, throws } from 'node:assert/strict'
 
-import { assignTruthyOptionsToParams, loadActions, normalizeWholeNumberParams, resolveTargetParams, wholeNumberOrVariableRegex } from '../src/actions.js'
+import { assignTruthyOptionsToParams, loadActions, messageIndexOrVariableRegex, normalizeWholeNumberParams, resolveTargetParams, timerIndexOrVariableRegex, wholeNumberOrVariableRegex } from '../src/actions.js'
 import { UpgradeScripts, durationFieldsToText, wrapUpFieldsToText } from '../src/upgrades.js'
 
 /** Helper mirroring what sendActionToApi() does with the action options */
@@ -228,5 +228,60 @@ describe('actions: Update timer leaves empty fields alone', () => {
       .map((o) => [o.id, o.default]))
     deepEqual(defaults('update_timer'), { hours: '', minutes: '', seconds: '', wrap_up_yellow: '', wrap_up_red: '', clear_empty: false })
     deepEqual(defaults('create_timer'), { hours: '0', minutes: '10', seconds: '0', wrap_up_yellow: '60', wrap_up_red: '15' })
+  })
+})
+
+/** Turns Companion's `/pattern/flags` string into a RegExp */
+function companionRegex (str) {
+  const [, pattern, flags] = str.match(/^\/(.*)\/([a-z]*)$/)
+  return new RegExp(pattern, flags)
+}
+
+describe('actions: index fields', () => {
+  test('every index field has the regex for its kind', () => {
+    const { definitions } = fakeInstance()
+    let timerFields = 0
+    let messageFields = 0
+    for (const [actionId, def] of Object.entries(definitions)) {
+      for (const field of def.options || []) {
+        if (field.id !== 'index') continue
+        const isTimer = field.label === 'Timer index'
+        equal(field.regex, isTimer ? timerIndexOrVariableRegex : messageIndexOrVariableRegex, actionId)
+        if (isTimer) timerFields++
+        else messageFields++
+      }
+    }
+    equal(timerFields > 0 && messageFields > 0, true)
+  })
+
+  test('timer index: accepts blank, cue numbers, group cues and variables', () => {
+    const regex = companionRegex(timerIndexOrVariableRegex)
+    for (const ok of ['', '1', ' 12 ', '2.1', '10.10', '$(internal:cue)', '$(this:page).1', '2.$(internal:x)', '$(a).$(b)']) {
+      equal(regex.test(ok), true, ok)
+    }
+    for (const bad of ['0', '01', '2.0', '1.', '.1', '1.2.3', '-1', '1.5e2', 'abc', '1a', '$(a)$(b)', '1$(a)']) {
+      equal(regex.test(bad), false, bad)
+    }
+  })
+
+  test('message index: accepts blank, whole numbers from 1 and a variable', () => {
+    const regex = companionRegex(messageIndexOrVariableRegex)
+    for (const ok of ['', '1', ' 3 ', '$(internal:msg)']) equal(regex.test(ok), true, ok)
+    for (const bad of ['0', '01', '2.1', '-1', 'abc', '1a', '$(a)$(b)']) equal(regex.test(bad), false, bad)
+  })
+})
+
+describe('actions: dropdown labels', () => {
+  const firstChoices = (definitions, actionId) => Object.fromEntries(definitions[actionId].options
+    .filter((o) => o.type === 'dropdown')
+    .map((o) => [o.id, o.choices[0]]))
+
+  test('Update timer reads (Unchanged), Create timer and Create message read (Default)', () => {
+    const { definitions } = fakeInstance()
+    const unchanged = { id: 0, label: '(Unchanged)' }
+    const dflt = { id: 0, label: '(Default)' }
+    deepEqual(firstChoices(definitions, 'update_timer'), { appearance: unchanged, type: unchanged, trigger: unchanged })
+    deepEqual(firstChoices(definitions, 'create_timer'), { appearance: dflt, type: dflt, trigger: dflt })
+    deepEqual(firstChoices(definitions, 'create_message'), { color: dflt })
   })
 })

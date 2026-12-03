@@ -63,6 +63,15 @@ export const actionIdType = {
  */
 export const wholeNumberOrVariableRegex = '/^\\s*(\\d+|\\$\\([^()]+\\))?\\s*$/'
 
+/**
+ * Regex for the timer index: empty, a cue number from 1 such as `2`, or a group cue such as `2.1`
+ * (as the API checks it). Each part may be a variable instead, like `2.$(internal:cue)`.
+ */
+export const timerIndexOrVariableRegex = '/^\\s*(([1-9]\\d*|\\$\\([^()]+\\))(\\.([1-9]\\d*|\\$\\([^()]+\\)))?)?\\s*$/'
+
+/** Regex for the message index: empty, a whole number from 1, or one variable */
+export const messageIndexOrVariableRegex = '/^\\s*([1-9]\\d*|\\$\\([^()]+\\))?\\s*$/'
+
 /** Ids of the Create/Update timer options that take a whole number of 0 or more, as text so they can hold variables */
 export const wholeNumberOptionIds = ['hours', 'minutes', 'seconds', 'wrap_up_yellow', 'wrap_up_red']
 
@@ -131,6 +140,7 @@ const actionOptions = {
       label: 'Timer index',
       default: '1',
       useVariables: true,
+      regex: timerIndexOrVariableRegex,
       tooltip: 'Index of a timer to target in a room. Note: Index is not zero-based, it starts at 1. Example: To target the second timer from the top, set `index=2`. Leave blank when targeting a timer by ID.',
     },
     {
@@ -311,6 +321,7 @@ const actionOptions = {
       label: 'Message index',
       default: '',
       useVariables: true,
+      regex: messageIndexOrVariableRegex,
       tooltip: 'Index of a message to target in a room. Note: Index is not zero-based, it starts at 1. Example: To target the second message from the top, set `index=2`. Leave blank to target active or first message.',
     },
     {
@@ -328,6 +339,7 @@ const actionOptions = {
       label: 'Message index',
       default: '',
       useVariables: true,
+      regex: messageIndexOrVariableRegex,
       tooltip: 'Index of a message to target in a room. Note: Index is not zero-based, it starts at 1. Example: To target the second message from the top, set `index=2`. Leave blank to target active or first message.',
     },
     {
@@ -385,12 +397,20 @@ export const clearableTextOptionIds = ['name', 'speaker', 'notes', 'start_time',
 
 /**
  * Update timer options: the Create timer fields, but whole-number fields start empty so a new
- * button changes nothing it is not told to, plus a checkbox to clear empty text fields.
+ * button changes nothing it is not told to, `(Default)` dropdown choices read `(Unchanged)`,
+ * plus a checkbox to clear empty text fields.
  *
  * @type {SomeCompanionActionInputField[]}
  */
 const timerUpdateOptions = [
-  ...actionOptions.timerCreate.map((field) => wholeNumberOptionIds.includes(field.id) ? { ...field, default: '' } : field),
+  ...actionOptions.timerCreate.map((field) => {
+    if (wholeNumberOptionIds.includes(field.id)) return { ...field, default: '' }
+    // On update, the id-0 choice keeps the timer's value, so it is not a "default"
+    if (field.type === 'dropdown') {
+      return { ...field, choices: field.choices.map((c) => c.id === DEFAULT_CHOICE_ID ? { ...c, label: '(Unchanged)' } : c) }
+    }
+    return field
+  }),
   {
     id: clearEmptyOptionId,
     type: 'checkbox',
