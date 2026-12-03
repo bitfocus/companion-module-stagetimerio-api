@@ -490,11 +490,11 @@ function generatePresets () {
         name: 'Start a timer',
         actionId: actionIdType.start_timer,
         actionOptions: {
-          index: '2',
+          index: '1',
         },
         style: {
           size: '14',
-          text: 'Start #2',
+          text: 'Start',
           alignment: 'center:bottom',
           png64: icons.timer,
           pngalignment: 'center:top',
@@ -507,11 +507,11 @@ function generatePresets () {
         name: 'Stop a timer',
         actionId: actionIdType.stop_timer,
         actionOptions: {
-          index: '2',
+          index: '1',
         },
         style: {
           size: '14',
-          text: 'Stop #2',
+          text: 'Stop',
           alignment: 'center:bottom',
           png64: icons.timer,
           pngalignment: 'center:top',

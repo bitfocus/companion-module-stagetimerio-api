@@ -6,6 +6,7 @@
 New features:
 - New `Action failed` feedback: a red warning sign in the corner of a button whose last action failed, so a failed button no longer goes unnoticed. It clears when the button succeeds again. The preset buttons have it; add it to your own buttons. New variable `$(stagetimer:lastActionError)` with the error message.
 - The hours, minutes, seconds and wrap-up times (yellow and red) of the `Create timer` and `Update timer` actions accept variables, for example `$(internal:custom_minutes)`. Use it to build a number pad. Minutes and seconds above 59 are accepted: 90 minutes makes a 90-minute timer. Existing buttons are upgraded automatically.
+- The `Start a timer` and `Stop a timer` presets target timer 1 and read `Start` and `Stop`, like `Reset`. Existing buttons keep their index.
 
 Fixes:
 - `Create timer`, `Update timer` and `Create message` failed with "Invalid value" when `Timer appearance`, `Timer type`, `Timer trigger` or `Text color` was left on `(Default)`, as in the `Create timer` preset. `(Default)` is no longer sent, so Stagetimer uses its default. In `Update timer` the choice is now called `(Unchanged)`, because the timer keeps its current value. Broken since v2.3.2.
