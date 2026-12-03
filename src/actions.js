@@ -175,23 +175,19 @@ const actionOptions = {
     },
     {
       id: 'wrap_up_yellow',
-      type: 'number',
+      type: 'textinput',
       label: 'Wrap up, yellow',
-      default: 60,
-      required: false,
-      min: 0,
-      max: 9999,
-      tooltip: 'Yellow wrap-up time (in seconds from the end).',
+      default: '60',
+      useVariables: true,
+      tooltip: 'Yellow wrap-up time (in seconds from the end). A whole number, or a variable that holds one.',
     },
     {
       id: 'wrap_up_red',
-      type: 'number',
+      type: 'textinput',
       label: 'Wrap up, red',
-      default: 15,
-      required: false,
-      min: 0,
-      max: 9999,
-      tooltip: 'Red wrap-up time (in seconds from the end).',
+      default: '15',
+      useVariables: true,
+      tooltip: 'Red wrap-up time (in seconds from the end). A whole number, or a variable that holds one.',
     },
     {
       id: 'labels_header',
@@ -595,20 +591,20 @@ export function loadActions (instance) {
   instance.setActionDefinitions(all_actions)
 }
 
-/** Ids of the duration options of the Create/Update timer actions */
-export const durationOptionIds = ['hours', 'minutes', 'seconds']
+/** Ids of the Create/Update timer options that take a whole number of 0 or more, as text so they can hold variables */
+export const wholeNumberOptionIds = ['hours', 'minutes', 'seconds', 'wrap_up_yellow', 'wrap_up_red']
 
 /**
- * Turns the `hours`, `minutes` and `seconds` params into whole numbers.
- * They are text fields so they can hold variables. Blank values are dropped,
- * like a cleared number field. Modifies the params object in place.
+ * Turns the whole-number params (`hours`, `minutes`, `seconds`, `wrap_up_yellow`,
+ * `wrap_up_red`) into numbers. They are text fields so they can hold variables.
+ * Blank values are dropped, like a cleared number field. Modifies the params object in place.
  *
  * @param {object} params
  * @returns {void}
  * @throws {Error} when a value is not a whole number of 0 or more
  */
-export function normalizeDurationParams (params) {
-  for (const key of durationOptionIds) {
+export function normalizeWholeNumberParams (params) {
+  for (const key of wholeNumberOptionIds) {
     if (!(key in params)) continue
     const raw = String(params[key]).trim()
     if (raw === '') {
@@ -671,7 +667,7 @@ async function sendActionToApi ({ actionId, options }) {
   convertLabelsToApiFormat(params)
 
   try {
-    normalizeDurationParams(params)
+    normalizeWholeNumberParams(params)
 
     const { message } = await instance.apiClient.send(actionId, params)
 

@@ -4,7 +4,7 @@
 ## Unreleased
 
 New features:
-- The hours, minutes and seconds of the `Create timer` and `Update timer` actions accept variables, for example `$(internal:custom_minutes)`. Use it to build a number pad. Existing buttons are upgraded automatically.
+- The hours, minutes, seconds and wrap-up times (yellow and red) of the `Create timer` and `Update timer` actions accept variables, for example `$(internal:custom_minutes)`. Use it to build a number pad. Minutes and seconds above 59 are accepted: 90 minutes makes a 90-minute timer. Existing buttons are upgraded automatically.
 
 
 ## v2.8.0

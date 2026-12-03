@@ -1,8 +1,8 @@
 import { describe, test } from 'node:test'
 import { deepEqual, throws } from 'node:assert/strict'
 
-import { assignTruthyOptionsToParams, loadActions, normalizeDurationParams, resolveTargetParams } from '../src/actions.js'
-import { durationFieldsToText } from '../src/upgrades.js'
+import { assignTruthyOptionsToParams, loadActions, normalizeWholeNumberParams, resolveTargetParams } from '../src/actions.js'
+import { UpgradeScripts, durationFieldsToText, wrapUpFieldsToText } from '../src/upgrades.js'
 
 /** Helper mirroring what sendActionToApi() does with the action options */
 function toParams (options) {
@@ -58,24 +58,25 @@ describe('actions.resolveTargetParams', () => {
   })
 })
 
-describe('actions.normalizeDurationParams', () => {
+describe('actions.normalizeWholeNumberParams', () => {
   test('turns text into whole numbers', () => {
-    const params = { hours: '1', minutes: ' 30 ', seconds: 0, name: 'x' }
-    normalizeDurationParams(params)
-    deepEqual(params, { hours: 1, minutes: 30, seconds: 0, name: 'x' })
+    const params = { hours: '1', minutes: ' 30 ', seconds: 0, wrap_up_yellow: '90', wrap_up_red: '0', name: 'x' }
+    normalizeWholeNumberParams(params)
+    deepEqual(params, { hours: 1, minutes: 30, seconds: 0, wrap_up_yellow: 90, wrap_up_red: 0, name: 'x' })
   })
 
   test('drops blank values', () => {
-    const params = { hours: '', minutes: '10' }
-    normalizeDurationParams(params)
+    const params = { hours: '', minutes: '10', wrap_up_red: ' ' }
+    normalizeWholeNumberParams(params)
     deepEqual(params, { minutes: 10 })
   })
 
   test('rejects values that are not whole numbers of 0 or more', () => {
-    throws(() => normalizeDurationParams({ minutes: 'abc' }), /Invalid minutes/)
-    throws(() => normalizeDurationParams({ seconds: '-5' }), /Invalid seconds/)
-    throws(() => normalizeDurationParams({ hours: '1.5' }), /Invalid hours/)
-    throws(() => normalizeDurationParams({ minutes: '$(internal:unknown)' }), /Invalid minutes/)
+    throws(() => normalizeWholeNumberParams({ minutes: 'abc' }), /Invalid minutes/)
+    throws(() => normalizeWholeNumberParams({ seconds: '-5' }), /Invalid seconds/)
+    throws(() => normalizeWholeNumberParams({ hours: '1.5' }), /Invalid hours/)
+    throws(() => normalizeWholeNumberParams({ minutes: '$(internal:unknown)' }), /Invalid minutes/)
+    throws(() => normalizeWholeNumberParams({ wrap_up_yellow: '-1' }), /Invalid wrap_up_yellow/)
   })
 })
 
@@ -89,6 +90,30 @@ describe('upgrades.durationFieldsToText', () => {
     const result = durationFieldsToText({ currentConfig: {} }, { config: null, secrets: null, actions, feedbacks: [] })
     deepEqual(result.updatedActions.map((a) => a.id), ['a'])
     deepEqual(result.updatedActions[0].options, { hours: '0', minutes: '10', seconds: '0' })
+  })
+})
+
+describe('upgrades.wrapUpFieldsToText', () => {
+  const upgrade = (actions) => wrapUpFieldsToText({ currentConfig: {} }, { config: null, secrets: null, actions, feedbacks: [] })
+
+  test('stores old number values as text, and leaves the duration fields to the earlier script', () => {
+    const actions = [
+      { id: 'a', controlId: 'c', actionId: 'create_timer', options: { hours: 0, wrap_up_yellow: 60, wrap_up_red: 15 } },
+      { id: 'b', controlId: 'c', actionId: 'update_timer', options: { wrap_up_yellow: '$(internal:custom_y)', wrap_up_red: '' } },
+    ]
+    const result = upgrade(actions)
+    deepEqual(result.updatedActions.map((a) => a.id), ['a'])
+    deepEqual(result.updatedActions[0].options, { hours: 0, wrap_up_yellow: '60', wrap_up_red: '15' })
+  })
+
+  test('the duration script leaves the wrap-up fields alone', () => {
+    const actions = [{ id: 'a', controlId: 'c', actionId: 'create_timer', options: { wrap_up_yellow: 60, wrap_up_red: 15 } }]
+    const result = durationFieldsToText({ currentConfig: {} }, { config: null, secrets: null, actions, feedbacks: [] })
+    deepEqual(result.updatedActions, [])
+  })
+
+  test('the scripts stay in release order', () => {
+    deepEqual(UpgradeScripts, [durationFieldsToText, wrapUpFieldsToText])
   })
 })
 
@@ -108,10 +133,10 @@ function fakeInstance () {
 }
 
 describe('actions: create/update timer durations', () => {
-  test('hours, minutes and seconds are textinputs with useVariables, so Companion 4.1+ resolves variables in them', () => {
+  test('hours, minutes, seconds and wrap-ups are textinputs with useVariables, so Companion 4.1+ resolves variables in them', () => {
     const { definitions } = fakeInstance()
     for (const actionId of ['create_timer', 'update_timer']) {
-      for (const key of ['hours', 'minutes', 'seconds']) {
+      for (const key of ['hours', 'minutes', 'seconds', 'wrap_up_yellow', 'wrap_up_red']) {
         const field = definitions[actionId].options.find((option) => option.id === key)
         deepEqual([field.type, field.useVariables], ['textinput', true], `${actionId}.${key}`)
       }
@@ -126,8 +151,8 @@ describe('actions: create/update timer durations', () => {
 
   test('create timer sends the preset defaults as numbers', async () => {
     const instance = fakeInstance()
-    await instance.definitions.create_timer.callback({ actionId: 'create_timer', options: { hours: '0', minutes: '10', seconds: '0' } })
-    deepEqual(instance.sent[0].params, { hours: 0, minutes: 10, seconds: 0 })
+    await instance.definitions.create_timer.callback({ actionId: 'create_timer', options: { hours: '0', minutes: '10', seconds: '0', wrap_up_yellow: '60', wrap_up_red: '15' } })
+    deepEqual(instance.sent[0].params, { hours: 0, minutes: 10, seconds: 0, wrap_up_yellow: 60, wrap_up_red: 15 })
   })
 
   test('a value that is not a whole number logs an error and sends nothing', async () => {
