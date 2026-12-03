@@ -1,4 +1,5 @@
 import { messageColorDropdownOptions, timerAppearanceDropdownOptions, timerAppearances, timerTriggers, timerTriggersDropdownOptions, timerTypes, timerTypesDropdownOptions } from './config.js'
+import { DEFAULT_CHOICE_ID } from './utils/index.js'
 
 /**
  * Enum of Action IDs allowed by Stagetimer.io API (v1)
@@ -675,6 +676,9 @@ async function sendActionToApi ({ actionId, options }) {
   // Make sure only one of `index` and `timer_id`/`message_id` is sent
   resolveTargetParams(params)
 
+  // Leave `(Default)` dropdowns out, so the API uses its default
+  dropDefaultChoices(params)
+
   // Convert label options to labels array format
   convertLabelsToApiFormat(params)
 
@@ -704,6 +708,22 @@ export function assignTruthyOptionsToParams (options) {
     // Note: != null filters both null and undefined (loose equality)
     Object.entries(options).filter(([_key, value]) => value != null && value !== false),
   )
+}
+
+/** Ids of the dropdown options that have a `(Default)` choice */
+export const defaultChoiceOptionIds = ['appearance', 'type', 'trigger', 'color']
+
+/**
+ * Removes dropdown params that are set to `(Default)`. The API rejects `0`,
+ * and without the param it uses its own default. Modifies the params object in place.
+ *
+ * @param {object} params
+ * @returns {void}
+ */
+export function dropDefaultChoices (params) {
+  for (const key of defaultChoiceOptionIds) {
+    if (key in params && String(params[key]) === String(DEFAULT_CHOICE_ID)) delete params[key]
+  }
 }
 
 /**

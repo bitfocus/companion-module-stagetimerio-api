@@ -183,3 +183,25 @@ describe('actions.wholeNumberOrVariableRegex', () => {
     }
   })
 })
+
+describe('actions: (Default) dropdowns', () => {
+  test('the Create timer preset options do not send the (Default) choices', async () => {
+    const instance = fakeInstance()
+    const options = { hours: '0', minutes: '10', seconds: '0', wrap_up_yellow: '60', wrap_up_red: '0', appearance: 0, type: 0, trigger: 0 }
+    await instance.definitions.create_timer.callback({ actionId: 'create_timer', options })
+    deepEqual(instance.sent, [{ actionId: 'create_timer', params: { hours: 0, minutes: 10, seconds: 0, wrap_up_yellow: 60, wrap_up_red: 0 } }])
+  })
+
+  test('a chosen value is sent', async () => {
+    const instance = fakeInstance()
+    await instance.definitions.update_timer.callback({ actionId: 'update_timer', options: { index: '1', appearance: 'COUNTUP', type: 0, trigger: 'LINKED' } })
+    deepEqual(instance.sent[0].params, { index: '1', appearance: 'COUNTUP', trigger: 'LINKED' })
+  })
+
+  test('Create message does not send the (Default) color', async () => {
+    const instance = fakeInstance()
+    await instance.definitions.create_message.callback({ actionId: 'create_message', options: { text: 'Hi', color: 0 } })
+    await instance.definitions.create_message.callback({ actionId: 'create_message', options: { text: 'Hi', color: 'red' } })
+    deepEqual(instance.sent.map((s) => s.params), [{ text: 'Hi' }, { text: 'Hi', color: 'red' }])
+  })
+})
