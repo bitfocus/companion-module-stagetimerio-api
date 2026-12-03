@@ -8,6 +8,7 @@ import { loadActions } from './actions.js'
 import { loadFeedbacks } from './feedbacks.js'
 import { loadVariables } from './variables.js'
 import { loadPresets } from './presets.js'
+import { clearActionResults } from './actionErrors.js'
 
 /**
  * @extends {InstanceBase<StagetimerConfig>}
@@ -55,6 +56,7 @@ export class ModuleInstance extends InstanceBase {
 
     this.config = config
     this.apiClient = new ApiClient(config)
+    clearActionResults(this)
 
     try {
       socketStart(this)

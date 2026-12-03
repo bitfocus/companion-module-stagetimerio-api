@@ -671,7 +671,11 @@ function generatePresets () {
           color: colors.white,
           bgcolor: colors.black,
         },
-        feedbacks: button.feedbacks || [],
+        // The warning sign goes last, so it draws on top
+        feedbacks: [
+          ...(button.feedbacks || []),
+          ...(button.actionId ? [{ feedbackId: feedbackType.actionFailed, options: {} }] : []),
+        ],
       }
     }
   }

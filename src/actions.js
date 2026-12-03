@@ -1,5 +1,6 @@
 import { messageColorDropdownOptions, timerAppearanceDropdownOptions, timerAppearances, timerTriggers, timerTriggersDropdownOptions, timerTypes, timerTypesDropdownOptions } from './config.js'
 import { DEFAULT_CHOICE_ID } from './utils/index.js'
+import { recordActionResult } from './actionErrors.js'
 
 /**
  * Enum of Action IDs allowed by Stagetimer.io API (v1)
@@ -699,10 +700,28 @@ async function switchRoom ({ options }) {
  * @param {CompanionActionEvent} event
  * @returns {Promise<void>}
  */
-async function sendActionToApi ({ actionId, options }) {
-
+async function sendActionToApi ({ actionId, options, controlId }) {
   const instance = this
+  try {
+    const { message } = await sendToApi(instance, actionId, options)
+    instance.log('debug', `API response: ${message}`)
+    recordActionResult(instance, controlId, null)
+  } catch (error) {
+    const err = error instanceof Error ? error : new Error(String(error))
+    instance.log('error', `${actionId}: ${err.message}`)
+    recordActionResult(instance, controlId, err)
+  }
+}
 
+/**
+ * Turns action options into API params and sends them. Throws on any failure.
+ *
+ * @param {ModuleInstance} instance
+ * @param {string} actionId
+ * @param {CompanionOptionValues} options
+ * @returns {Promise<ApiResponse>}
+ */
+async function sendToApi (instance, actionId, options) {
   instance.log('debug', `Action: ${actionId}`)
 
   if (actionId in actionIdType === false) {
@@ -728,17 +747,9 @@ async function sendActionToApi ({ actionId, options }) {
   // Convert label options to labels array format
   convertLabelsToApiFormat(params)
 
-  try {
-    normalizeWholeNumberParams(params)
+  normalizeWholeNumberParams(params)
 
-    const { message } = await instance.apiClient.send(actionId, params)
-
-    instance.log('debug', `API response: ${message}`)
-
-  } catch (error) {
-    if (!(error instanceof Error)) { throw new Error }
-    instance.log('error', error.toString())
-  }
+  return instance.apiClient.send(actionId, params)
 }
 
 /**

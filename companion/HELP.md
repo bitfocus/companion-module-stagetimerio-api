@@ -155,6 +155,7 @@ Variables let you display live data from Stagetimer on your Stream Deck buttons.
 - `$(stagetimer:roomTimezone)` - Room timezone ([Docs](https://stagetimer.io/docs/using-timers/#timezones))
 - `$(stagetimer:timeOfDay)` - Time of day in the room timezone and time of day format
 - `$(stagetimer:connected)` - `true` while the module is connected to Stagetimer, else `false`. The module tries again until the connection is back.
+- `$(stagetimer:lastActionError)` - The error of the last action, empty when it succeeded. The `Action failed` feedback shows which button failed.
 
 **Playback Snapshot**  
 The time display is equal to the Stagetimer output, taking [timer appearance](https://stagetimer.io/docs/using-timers/#timer-appearances) into account ([Docs](https://stagetimer.io/docs/viewer/#3-timer)). It also uses the room's overtime prefix and overtime behavior: with "stop" it stays at zero, with "hide" it is empty. The hours, minutes and seconds variables always have two digits. In overtime, the hours variable has the sign. The current time remaining is always strictly a countdown and runs into overtime. It uses the overtime prefix too.
@@ -238,6 +239,7 @@ The message currently showing on the viewer. These variables are empty while no 
 
 ## Feedbacks
 
+- Action failed: a red warning sign in the corner of a button whose last Stagetimer action failed, for example because of an invalid value or a lost connection. It clears when the button succeeds again or when the connection settings change. The preset buttons have it. To add it to your own buttons, add the `Action failed` feedback last, so it draws on top.
 - Blackout mode
 - Connected
 - Flashing

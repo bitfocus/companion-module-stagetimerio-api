@@ -130,6 +130,10 @@ function fakeInstance () {
     apiClient: { send: async (actionId, params) => { instance.sent.push({ actionId, params }); return { message: 'ok' } } },
     log: (level, text) => instance.logs.push({ level, text }),
     setActionDefinitions: (definitions) => { instance.definitions = definitions },
+    variables: {},
+    feedbackChecks: [],
+    setVariableValues: (values) => Object.assign(instance.variables, values),
+    checkFeedbacks: (...ids) => instance.feedbackChecks.push(...ids),
   }
   loadActions(instance)
   return instance
