@@ -1,7 +1,7 @@
 import { describe, test } from 'node:test'
 import { deepEqual, throws } from 'node:assert/strict'
 
-import { assignTruthyOptionsToParams, normalizeDurationParams, resolveTargetParams } from '../src/actions.js'
+import { assignTruthyOptionsToParams, loadActions, normalizeDurationParams, resolveTargetParams } from '../src/actions.js'
 import { durationFieldsToText } from '../src/upgrades.js'
 
 /** Helper mirroring what sendActionToApi() does with the action options */
@@ -89,5 +89,51 @@ describe('upgrades.durationFieldsToText', () => {
     const result = durationFieldsToText({ currentConfig: {} }, { config: null, secrets: null, actions, feedbacks: [] })
     deepEqual(result.updatedActions.map((a) => a.id), ['a'])
     deepEqual(result.updatedActions[0].options, { hours: '0', minutes: '10', seconds: '0' })
+  })
+})
+
+/** Loads the action definitions into a fake instance that records API calls and logs */
+function fakeInstance () {
+  const instance = {
+    config: {},
+    definitions: {},
+    sent: [],
+    logs: [],
+    apiClient: { send: async (actionId, params) => { instance.sent.push({ actionId, params }); return { message: 'ok' } } },
+    log: (level, text) => instance.logs.push({ level, text }),
+    setActionDefinitions: (definitions) => { instance.definitions = definitions },
+  }
+  loadActions(instance)
+  return instance
+}
+
+describe('actions: create/update timer durations', () => {
+  test('hours, minutes and seconds are textinputs with useVariables, so Companion 4.1+ resolves variables in them', () => {
+    const { definitions } = fakeInstance()
+    for (const actionId of ['create_timer', 'update_timer']) {
+      for (const key of ['hours', 'minutes', 'seconds']) {
+        const field = definitions[actionId].options.find((option) => option.id === key)
+        deepEqual([field.type, field.useVariables], ['textinput', true], `${actionId}.${key}`)
+      }
+    }
+  })
+
+  test('resolved values are sent as numbers, blank ones are left out', async () => {
+    const instance = fakeInstance()
+    await instance.definitions.update_timer.callback({ actionId: 'update_timer', options: { index: '2', hours: '', minutes: '5', seconds: '30' } })
+    deepEqual(instance.sent, [{ actionId: 'update_timer', params: { index: '2', minutes: 5, seconds: 30 } }])
+  })
+
+  test('create timer sends the preset defaults as numbers', async () => {
+    const instance = fakeInstance()
+    await instance.definitions.create_timer.callback({ actionId: 'create_timer', options: { hours: '0', minutes: '10', seconds: '0' } })
+    deepEqual(instance.sent[0].params, { hours: 0, minutes: 10, seconds: 0 })
+  })
+
+  test('a value that is not a whole number logs an error and sends nothing', async () => {
+    const instance = fakeInstance()
+    await instance.definitions.update_timer.callback({ actionId: 'update_timer', options: { index: '1', minutes: '$NA' } })
+    deepEqual(instance.sent, [])
+    deepEqual(instance.logs.filter((l) => l.level === 'error').map((l) => /Invalid minutes/.test(l.text)), [true])
   })
 })
