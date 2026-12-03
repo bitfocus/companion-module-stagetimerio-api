@@ -13,6 +13,7 @@ export const variableType = {
   roomTimezone: 'roomTimezone',
   timeOfDay: 'timeOfDay',
   connected: 'connected',
+  lastActionError: 'lastActionError',
 
   // Playback Snapshot
   timeDisplay: 'timeDisplay',
@@ -85,6 +86,7 @@ const variables = [
   { variableId: variableType.roomTimezone, name: 'Room timezone' },
   { variableId: variableType.timeOfDay, name: 'Time of day (room timezone and format)' },
   { variableId: variableType.connected, name: 'Connected to Stagetimer (true/false)' },
+  { variableId: variableType.lastActionError, name: 'Error of the last action (empty when it succeeded)' },
 
   // Playback Snapshot
   { variableId: variableType.timeDisplay, name: 'Formatted timer display' },

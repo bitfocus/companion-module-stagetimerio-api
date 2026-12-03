@@ -1,6 +1,19 @@
 # Changelog
 
 
+## v2.9.0
+
+New features:
+- New `Action failed` feedback: the last action of the button failed. Clears when it succeeds again. The preset buttons show it as a red warning sign. New variable `$(stagetimer:lastActionError)` with the error message.
+- The hours, minutes, seconds and wrap-up times (yellow and red) of the `Create timer` and `Update timer` actions accept variables, for example `$(internal:custom_minutes)`. Use it to build a number pad. Minutes and seconds above 59 are accepted: 90 minutes makes a 90-minute timer. Existing buttons are upgraded automatically.
+- The `Start a timer` and `Stop a timer` presets target timer 1 and read `Start` and `Stop`, like `Reset`. Existing buttons keep their index.
+
+Fixes:
+- `Create timer`, `Update timer` and `Create message` failed with "Invalid value" when `Timer appearance`, `Timer type`, `Timer trigger` or `Text color` was left on `(Default)`, as in the `Create timer` preset. `(Default)` is no longer sent, so Stagetimer uses its default. In `Update timer` the choice is now called `(Unchanged)`, because the timer keeps its current value. Broken since v2.3.2.
+- `Timer index` and `Message index` turn red in the editor when the value is not an index or a variable, for example `0` or `abc`. A timer index can be a group cue such as `2.1`, and either part can be a variable: `2.$(internal:cue)`.
+- `Update timer` cleared the name, speaker, notes, start time and finish time when those fields were empty. Empty fields now keep the timer's value. To clear them, turn on the new `Clear empty fields` checkbox. A new `Update timer` button also starts with empty hours, minutes, seconds and wrap-up times, so it no longer resets the timer to 10 minutes. Existing buttons keep their values.
+
+
 ## v2.8.0
 
 New features:

@@ -490,11 +490,11 @@ function generatePresets () {
         name: 'Start a timer',
         actionId: actionIdType.start_timer,
         actionOptions: {
-          index: '2',
+          index: '1',
         },
         style: {
           size: '14',
-          text: 'Start #2',
+          text: 'Start',
           alignment: 'center:bottom',
           png64: icons.timer,
           pngalignment: 'center:top',
@@ -507,11 +507,11 @@ function generatePresets () {
         name: 'Stop a timer',
         actionId: actionIdType.stop_timer,
         actionOptions: {
-          index: '2',
+          index: '1',
         },
         style: {
           size: '14',
-          text: 'Stop #2',
+          text: 'Stop',
           alignment: 'center:bottom',
           png64: icons.timer,
           pngalignment: 'center:top',
@@ -524,11 +524,11 @@ function generatePresets () {
         name: 'Create timer',
         actionId: actionIdType.create_timer,
         actionOptions: {
-          hours: 0,
-          minutes: 10,
-          seconds: 0,
-          wrap_up_yellow: 60,
-          wrap_up_red: 15,
+          hours: '0',
+          minutes: '10',
+          seconds: '0',
+          wrap_up_yellow: '60',
+          wrap_up_red: '15',
           appearance: 0,
           type: 0,
           trigger: 0,
@@ -671,7 +671,11 @@ function generatePresets () {
           color: colors.white,
           bgcolor: colors.black,
         },
-        feedbacks: button.feedbacks || [],
+        // The warning sign goes last, so it draws on top
+        feedbacks: [
+          ...(button.feedbacks || []),
+          ...(button.actionId ? [{ feedbackId: feedbackType.actionFailed, options: {} }] : []),
+        ],
       }
     }
   }

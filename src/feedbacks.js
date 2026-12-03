@@ -1,6 +1,7 @@
 import { colors } from './assets.js'
 import { hexToCompanionColor } from './groupColor.js'
 import { timerPhases } from './state.js'
+import { actionFailedFeedbackId, hasFailed, warningIconResult } from './actionErrors.js'
 
 /**
  * @type {Feedbacks}
@@ -27,6 +28,7 @@ export const feedbackType = {
   messageIsShowing: 'messageIsShowing',
   isConnected: 'isConnected',
   groupColor: 'groupColor',
+  actionFailed: actionFailedFeedbackId,
 }
 
 /**
@@ -209,6 +211,14 @@ function generateFeedbacks (instance) {
         const bgcolor = hexToCompanionColor(timer.group?.color)
         return bgcolor === null ? {} : { bgcolor, color: colors.white }
       },
+    },
+
+    [feedbackType.actionFailed]: {
+      name: 'Action failed',
+      description: 'The last Stagetimer action of this button failed. Clears when it succeeds again. The error is in $(stagetimer:lastActionError)',
+      type: 'advanced',
+      options: [],
+      callback: (feedback) => hasFailed(instance, feedback.controlId) ? warningIconResult(feedback.image) : {},
     },
   }
 

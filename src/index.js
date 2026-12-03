@@ -1,4 +1,5 @@
 import { InstanceBase, runEntrypoint, InstanceStatus } from '@companion-module/base'
+import { UpgradeScripts } from './upgrades.js'
 import { initialConfig, validateConfig, configFields } from './config.js'
 import { initialState, updateConnectionState, updateMessageState, startClock, stopClock } from './state.js'
 import { ApiClient } from './api.js'
@@ -7,6 +8,7 @@ import { loadActions } from './actions.js'
 import { loadFeedbacks } from './feedbacks.js'
 import { loadVariables } from './variables.js'
 import { loadPresets } from './presets.js'
+import { clearActionResults } from './actionErrors.js'
 
 /**
  * @extends {InstanceBase<StagetimerConfig>}
@@ -61,6 +63,8 @@ export class ModuleInstance extends InstanceBase {
       loadFeedbacks(this)
       loadVariables(this)
       loadPresets(this)
+      // New settings start clean: no warning signs, empty `lastActionError`
+      clearActionResults(this)
 
       updateConnectionState.call(this, this.state.connection.isConnected)
       // The API only emits a `message` event when a message is active, so seed
@@ -84,4 +88,4 @@ export class ModuleInstance extends InstanceBase {
   }
 }
 
-runEntrypoint(ModuleInstance, [])
+runEntrypoint(ModuleInstance, UpgradeScripts)

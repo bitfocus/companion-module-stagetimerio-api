@@ -8,7 +8,7 @@ A [Bitfocus Companion](https://bitfocus.io/companion) module for controlling [St
 - **Timer actions** – Control specific timers by ID
 - **Viewer controls** – Flash screen, blackout mode, focus mode
 - **Message actions** – Show, hide, toggle, and create messages
-- **Real-time feedback** – Playback state, timer phases (yellow/red warnings), viewer modes
+- **Real-time feedback** – Playback state, timer phases (yellow/red warnings), viewer modes, and a warning sign on buttons whose action failed
 - **Variables** – Room info, current/next timer details, time display values
 - **Presets** – Pre-configured buttons for common operations
 
@@ -18,7 +18,9 @@ The module connects via the [Stagetimer HTTP RPC API](https://stagetimer.io/docs
 
 See [HELP.md](./companion/HELP.md) for configuration and usage instructions.
 
-**Requirements:** Stagetimer Pro or Premium plan, Room ID, and API Key.
+**Requirements:** Companion 4.2 or newer, a Stagetimer Pro or Premium plan, a Room ID and an API Key.
+
+**Companion compatibility:** `@companion-module/base` stays on `~1.14` (module API 1.14, Companion 4.2+). We move to base 2.x (Companion 4.3+) on or after **2027-04-19**, one year after Companion 4.3 shipped.
 
 ## Development Setup
 
@@ -51,26 +53,32 @@ Refer to the [Companion Module Base Wiki](https://github.com/bitfocus/companion-
 
 ## Releasing
 
-1. **Bump the version** using npm's version command (this syncs `package.json` and `companion/manifest.json` automatically):
+1. **Write the changelog.** Add a `## vX.Y.Z` section to the top of `CHANGELOG.md` and commit it.
+
+2. **Bump the version.** This changes `package.json`, commits and creates the tag. `companion/manifest.json` keeps `0.0.0`, because the build writes the version.
    ```sh
    npm version patch  # or minor, or major
    ```
 
-2. **Push to your fork and create a PR:**
+3. **Push to your fork and create a PR:**
    ```sh
-   git push origin main
+   git push origin main --follow-tags
    ```
    Then open a PR to the [bitfocus repository](https://github.com/bitfocus/companion-module-stagetimerio-api).
 
-3. **After the PR is merged**, push the tag to the Bitfocus remote:
+4. **After the PR is merged**, push the tag to the Bitfocus remote and publish a GitHub release with the changelog section:
    ```sh
-   git push bitfocus --tags
+   git push bitfocus vX.Y.Z
+   awk '/^## vX.Y.Z/{f=1;next} f&&/^## /{exit} f' CHANGELOG.md > notes.md
+   gh release create vX.Y.Z -R bitfocus/companion-module-stagetimerio-api --notes-file notes.md
    ```
+   Publishing the release starts `.github/workflows/release.yaml`. It builds the module and attaches `stagetimerio-api-X.Y.Z.tgz` to the release. To build again, re-run the workflow in the Actions tab.
+   Then update the [Companion docs page](https://stagetimer.io/docs/integration-with-streamdeck-companion/) in `stagetimer-landing`: the version badge, and the version, file name, size and link of the module download.
 
-4. **Submit via Developer Portal:**
+5. **Submit via Developer Portal:**
    - Go to the [Bitfocus Developer Portal](https://developer.bitfocus.io/) and log in with GitHub
    - Navigate to **My Connections** → select this module
    - Click **Submit Version** and choose the git tag you just pushed
    - Mark as prerelease if applicable, then submit for review
 
-5. **Review:** Community volunteers review submissions. Once approved, the new version becomes available to Companion users (v4.0.0+).
+6. **Review:** Community volunteers review submissions. Once approved, the new version becomes available to Companion users (v4.2.0+).

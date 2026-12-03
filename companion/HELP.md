@@ -75,12 +75,16 @@ The following Actions are available:
     Stop a specific timer in the room
 - **Timer: Toggle playback**  
     Toggle (start/stop) a specific timer in the room
-- **Timer: Create new timer**
+- **Timer: Create new timer**  
     Create a new timer in the room
-- **Timer: Update timer**
+- **Timer: Update timer**  
     Update an existing timer in the room
 
-The `Timer: *` and `Message: *` actions target either an index (position in the list, starting at 1) or an ID. Use one or the other — if both fields are filled, the ID wins. Both fields accept variables, so setting `Timer ID` to `$(stagetimer:currentTimerId)` and clearing `Timer index` targets the currently selected timer.
+The hours, minutes, seconds and wrap-up times (yellow and red, in seconds from the end) of `Timer: Create new timer` and `Timer: Update timer` accept a whole number or a variable that holds one, for example `$(internal:custom_minutes)`. Use it to build a number pad. Minutes and seconds above 59 are fine: 90 minutes is a 90-minute timer.
+
+`Timer: Update timer` only changes the fields you fill in. An empty field keeps the timer's current value. To clear the name, speaker, notes, start time or finish time, leave it empty and turn on `Clear empty fields`. A dropdown on `(Unchanged)` keeps the timer's current value.
+
+The `Timer: *` and `Message: *` actions target either an index or an ID. A timer index is the cue number the controller shows, starting at 1. In a group it has a dot, like `2.1`. A message index is the position in the list, starting at 1. Use one or the other — if both fields are filled, the ID wins. Both fields accept variables, so setting `Timer ID` to `$(stagetimer:currentTimerId)` and clearing `Timer index` targets the currently selected timer.
 
 **Transport actions:**
 
@@ -151,6 +155,7 @@ Variables let you display live data from Stagetimer on your Stream Deck buttons.
 - `$(stagetimer:roomTimezone)` - Room timezone ([Docs](https://stagetimer.io/docs/using-timers/#timezones))
 - `$(stagetimer:timeOfDay)` - Time of day in the room timezone and time of day format
 - `$(stagetimer:connected)` - `true` while the module is connected to Stagetimer, else `false`. The module tries again until the connection is back.
+- `$(stagetimer:lastActionError)` - The error of the last action, empty when it succeeded. The `Action failed` feedback shows which button failed.
 
 **Playback Snapshot**  
 The time display is equal to the Stagetimer output, taking [timer appearance](https://stagetimer.io/docs/using-timers/#timer-appearances) into account ([Docs](https://stagetimer.io/docs/viewer/#3-timer)). It also uses the room's overtime prefix and overtime behavior: with "stop" it stays at zero, with "hide" it is empty. The hours, minutes and seconds variables always have two digits. In overtime, the hours variable has the sign. The current time remaining is always strictly a countdown and runs into overtime. It uses the overtime prefix too.
@@ -234,6 +239,7 @@ The message currently showing on the viewer. These variables are empty while no 
 
 ## Feedbacks
 
+- Action failed: the last Stagetimer action of the button failed, for example because of an invalid value or a lost connection. Clears when it succeeds again.
 - Blackout mode
 - Connected
 - Flashing

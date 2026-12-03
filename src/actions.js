@@ -1,4 +1,6 @@
 import { messageColorDropdownOptions, timerAppearanceDropdownOptions, timerAppearances, timerTriggers, timerTriggersDropdownOptions, timerTypes, timerTypesDropdownOptions } from './config.js'
+import { DEFAULT_CHOICE_ID } from './utils/index.js'
+import { recordActionResult } from './actionErrors.js'
 
 /**
  * Enum of Action IDs allowed by Stagetimer.io API (v1)
@@ -54,6 +56,25 @@ export const actionIdType = {
   // Utility
   set_room: 'set_room',
 }
+
+/**
+ * Regex for the whole-number fields: empty, digits, or one variable such as `$(internal:custom_minutes)`.
+ * Companion marks the field red in the editor when the text does not match, and on Companion 4.x+
+ * also checks the value after it resolves variables. In Companion's `/pattern/` string format.
+ */
+export const wholeNumberOrVariableRegex = '/^\\s*(\\d+|\\$\\([^()]+\\))?\\s*$/'
+
+/**
+ * Regex for the timer index: empty, a cue number from 1 such as `2`, or a group cue such as `2.1`
+ * (as the API checks it). Each part may be a variable instead, like `2.$(internal:cue)`.
+ */
+export const timerIndexOrVariableRegex = '/^\\s*(([1-9]\\d*|\\$\\([^()]+\\))(\\.([1-9]\\d*|\\$\\([^()]+\\)))?)?\\s*$/'
+
+/** Regex for the message index: empty, a whole number from 1, or one variable */
+export const messageIndexOrVariableRegex = '/^\\s*([1-9]\\d*|\\$\\([^()]+\\))?\\s*$/'
+
+/** Ids of the Create/Update timer options that take a whole number of 0 or more, as text so they can hold variables */
+export const wholeNumberOptionIds = ['hours', 'minutes', 'seconds', 'wrap_up_yellow', 'wrap_up_red']
 
 /**
  * Dictionary of Action Input Fields ({@link SomeCompanionActionInputField})
@@ -120,6 +141,7 @@ const actionOptions = {
       label: 'Timer index',
       default: '1',
       useVariables: true,
+      regex: timerIndexOrVariableRegex,
       tooltip: 'Index of a timer to target in a room. Note: Index is not zero-based, it starts at 1. Example: To target the second timer from the top, set `index=2`. Leave blank when targeting a timer by ID.',
     },
     {
@@ -151,53 +173,48 @@ const actionOptions = {
     },
     {
       id: 'hours',
-      type: 'number',
+      type: 'textinput',
       label: 'Hours',
-      default: 0,
-      required: false,
-      min: 0,
-      max: 999,
-      tooltip: 'Duration (hours).',
+      default: '0',
+      useVariables: true,
+      regex: wholeNumberOrVariableRegex,
+      tooltip: 'Duration (hours). A whole number, or a variable that holds one.',
     },
     {
       id: 'minutes',
-      type: 'number',
+      type: 'textinput',
       label: 'Minutes',
-      default: 10,
-      required: false,
-      min: 0,
-      max: 59,
-      tooltip: 'Duration (minutes).',
+      default: '10',
+      useVariables: true,
+      regex: wholeNumberOrVariableRegex,
+      tooltip: 'Duration (minutes). A whole number, or a variable that holds one.',
     },
     {
       id: 'seconds',
-      type: 'number',
+      type: 'textinput',
       label: 'Seconds',
-      default: 0,
-      required: false,
-      min: 0,
-      max: 59,
-      tooltip: 'Duration (seconds).',
+      default: '0',
+      useVariables: true,
+      regex: wholeNumberOrVariableRegex,
+      tooltip: 'Duration (seconds). A whole number, or a variable that holds one.',
     },
     {
       id: 'wrap_up_yellow',
-      type: 'number',
+      type: 'textinput',
       label: 'Wrap up, yellow',
-      default: 60,
-      required: false,
-      min: 0,
-      max: 9999,
-      tooltip: 'Yellow wrap-up time (in seconds from the end).',
+      default: '60',
+      useVariables: true,
+      regex: wholeNumberOrVariableRegex,
+      tooltip: 'Yellow wrap-up time (in seconds from the end). A whole number, or a variable that holds one.',
     },
     {
       id: 'wrap_up_red',
-      type: 'number',
+      type: 'textinput',
       label: 'Wrap up, red',
-      default: 15,
-      required: false,
-      min: 0,
-      max: 9999,
-      tooltip: 'Red wrap-up time (in seconds from the end).',
+      default: '15',
+      useVariables: true,
+      regex: wholeNumberOrVariableRegex,
+      tooltip: 'Red wrap-up time (in seconds from the end). A whole number, or a variable that holds one.',
     },
     {
       id: 'labels_header',
@@ -305,6 +322,7 @@ const actionOptions = {
       label: 'Message index',
       default: '',
       useVariables: true,
+      regex: messageIndexOrVariableRegex,
       tooltip: 'Index of a message to target in a room. Note: Index is not zero-based, it starts at 1. Example: To target the second message from the top, set `index=2`. Leave blank to target active or first message.',
     },
     {
@@ -322,6 +340,7 @@ const actionOptions = {
       label: 'Message index',
       default: '',
       useVariables: true,
+      regex: messageIndexOrVariableRegex,
       tooltip: 'Index of a message to target in a room. Note: Index is not zero-based, it starts at 1. Example: To target the second message from the top, set `index=2`. Leave blank to target active or first message.',
     },
     {
@@ -370,6 +389,37 @@ const actionOptions = {
     },
   ],
 }
+
+/** Option id of the Update timer checkbox that clears empty text fields */
+export const clearEmptyOptionId = 'clear_empty'
+
+/** Text fields of Update timer that an empty value leaves alone, unless `clear_empty` is on */
+export const clearableTextOptionIds = ['name', 'speaker', 'notes', 'start_time', 'finish_time']
+
+/**
+ * Update timer options: the Create timer fields, but whole-number fields start empty so a new
+ * button changes nothing it is not told to, `(Default)` dropdown choices read `(Unchanged)`,
+ * plus a checkbox to clear empty text fields.
+ *
+ * @type {SomeCompanionActionInputField[]}
+ */
+const timerUpdateOptions = [
+  ...actionOptions.timerCreate.map((field) => {
+    if (wholeNumberOptionIds.includes(field.id)) return { ...field, default: '' }
+    // On update, the id-0 choice keeps the timer's value, so it is not a "default"
+    if (field.type === 'dropdown') {
+      return { ...field, choices: field.choices.map((c) => c.id === DEFAULT_CHOICE_ID ? { ...c, label: '(Unchanged)' } : c) }
+    }
+    return field
+  }),
+  {
+    id: clearEmptyOptionId,
+    type: 'checkbox',
+    label: 'Clear empty fields',
+    default: false,
+    tooltip: 'Off: empty fields keep the current value of the timer. On: an empty name, speaker, notes, start time or finish time clears it on the timer.',
+  },
+]
 
 
 /**
@@ -541,7 +591,7 @@ export function loadActions (instance) {
     [actionIdType.update_timer]: {
       name: 'Timer: Update timer',
       description: 'Update an existing timer in the room',
-      options: [...actionOptions.timer, ...actionOptions.timerCreate],
+      options: [...actionOptions.timer, ...timerUpdateOptions],
       callback: actionCallback,
     },
 
@@ -602,6 +652,31 @@ export function loadActions (instance) {
 }
 
 /**
+ * Turns the whole-number params (`hours`, `minutes`, `seconds`, `wrap_up_yellow`,
+ * `wrap_up_red`) into numbers. They are text fields so they can hold variables.
+ * Blank values are dropped, like a cleared number field. Modifies the params object in place.
+ *
+ * @param {object} params
+ * @returns {void}
+ * @throws {Error} when a value is not a whole number of 0 or more
+ */
+export function normalizeWholeNumberParams (params) {
+  for (const key of wholeNumberOptionIds) {
+    if (!(key in params)) continue
+    const raw = String(params[key]).trim()
+    if (raw === '') {
+      delete params[key]
+      continue
+    }
+    // Digits only: Number() alone would also take `0x10`, `1e3` or `-5`
+    if (!/^\d+$/.test(raw)) {
+      throw new Error(`Invalid ${key}: "${raw}". Use a whole number of 0 or more.`)
+    }
+    params[key] = Number(raw)
+  }
+}
+
+/**
  * Switches the active room by updating the module config
  *
  * @this {ModuleInstance}
@@ -625,10 +700,28 @@ async function switchRoom ({ options }) {
  * @param {CompanionActionEvent} event
  * @returns {Promise<void>}
  */
-async function sendActionToApi ({ actionId, options }) {
-
+async function sendActionToApi ({ actionId, options, controlId }) {
   const instance = this
+  try {
+    const { message } = await sendToApi(instance, actionId, options)
+    instance.log('debug', `API response: ${message}`)
+    recordActionResult(instance, controlId, null)
+  } catch (error) {
+    const err = error instanceof Error ? error : new Error(String(error))
+    instance.log('error', `${actionId}: ${err.message}`)
+    recordActionResult(instance, controlId, err)
+  }
+}
 
+/**
+ * Turns action options into API params and sends them. Throws on any failure.
+ *
+ * @param {ModuleInstance} instance
+ * @param {string} actionId
+ * @param {CompanionOptionValues} options
+ * @returns {Promise<ApiResponse>}
+ */
+async function sendToApi (instance, actionId, options) {
   instance.log('debug', `Action: ${actionId}`)
 
   if (actionId in actionIdType === false) {
@@ -645,18 +738,18 @@ async function sendActionToApi ({ actionId, options }) {
   // Make sure only one of `index` and `timer_id`/`message_id` is sent
   resolveTargetParams(params)
 
+  // Leave `(Default)` dropdowns out, so the API uses its default
+  dropDefaultChoices(params)
+
+  // Empty text fields keep the timer's value, unless `Clear empty fields` is on
+  dropEmptyTextParams(params)
+
   // Convert label options to labels array format
   convertLabelsToApiFormat(params)
 
-  try {
-    const { message } = await instance.apiClient.send(actionId, params)
+  normalizeWholeNumberParams(params)
 
-    instance.log('debug', `API response: ${message}`)
-
-  } catch (error) {
-    if (!(error instanceof Error)) { throw new Error }
-    instance.log('error', error.toString())
-  }
+  return instance.apiClient.send(actionId, params)
 }
 
 /**
@@ -672,6 +765,39 @@ export function assignTruthyOptionsToParams (options) {
     // Note: != null filters both null and undefined (loose equality)
     Object.entries(options).filter(([_key, value]) => value != null && value !== false),
   )
+}
+
+/**
+ * Removes empty text params, unless `clear_empty` is set, and always removes `clear_empty`
+ * itself (it is not an API param). Only Update timer has the checkbox; for other actions the
+ * fields are dropped too, as an empty value never means anything to the API there.
+ *
+ * @param {object} params
+ * @returns {void}
+ */
+export function dropEmptyTextParams (params) {
+  const clear = params[clearEmptyOptionId] === true
+  delete params[clearEmptyOptionId]
+  if (clear) return
+  for (const key of clearableTextOptionIds) {
+    if (params[key] === '') delete params[key]
+  }
+}
+
+/** Ids of the dropdown options that have a `(Default)` choice */
+export const defaultChoiceOptionIds = ['appearance', 'type', 'trigger', 'color']
+
+/**
+ * Removes dropdown params that are set to `(Default)`. The API rejects `0`,
+ * and without the param it uses its own default. Modifies the params object in place.
+ *
+ * @param {object} params
+ * @returns {void}
+ */
+export function dropDefaultChoices (params) {
+  for (const key of defaultChoiceOptionIds) {
+    if (key in params && String(params[key]) === String(DEFAULT_CHOICE_ID)) delete params[key]
+  }
 }
 
 /**
