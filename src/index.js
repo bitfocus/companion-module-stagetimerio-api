@@ -56,7 +56,6 @@ export class ModuleInstance extends InstanceBase {
 
     this.config = config
     this.apiClient = new ApiClient(config)
-    clearActionResults(this)
 
     try {
       socketStart(this)
@@ -64,6 +63,8 @@ export class ModuleInstance extends InstanceBase {
       loadFeedbacks(this)
       loadVariables(this)
       loadPresets(this)
+      // New settings start clean: no warning signs, empty `lastActionError`
+      clearActionResults(this)
 
       updateConnectionState.call(this, this.state.connection.isConnected)
       // The API only emits a `message` event when a message is active, so seed

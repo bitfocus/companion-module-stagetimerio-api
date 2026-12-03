@@ -8,7 +8,7 @@ A [Bitfocus Companion](https://bitfocus.io/companion) module for controlling [St
 - **Timer actions** – Control specific timers by ID
 - **Viewer controls** – Flash screen, blackout mode, focus mode
 - **Message actions** – Show, hide, toggle, and create messages
-- **Real-time feedback** – Playback state, timer phases (yellow/red warnings), viewer modes
+- **Real-time feedback** – Playback state, timer phases (yellow/red warnings), viewer modes, and a warning sign on buttons whose action failed
 - **Variables** – Room info, current/next timer details, time display values
 - **Presets** – Pre-configured buttons for common operations
 

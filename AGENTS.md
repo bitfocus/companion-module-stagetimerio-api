@@ -54,6 +54,7 @@ A timekeeper service (`setInterval` at 250ms) updates playback state while timer
   - `sendActionToApi` turns options into API params. `assignTruthyOptionsToParams` keeps `''` and `0` (it drops only `null`, `undefined` and `false`), so every new option needs a decision on its empty value. `(Default)` dropdowns (id `0`) are dropped, since the API rejects `0`. On Update timer, empty text fields are dropped unless `Clear empty fields` is on, so the timer keeps its value. Whole-number fields are text with variables and become numbers right before sending.
   - Changing an option's type or stored value needs an upgrade script in `src/upgrades.js`. Only ever append scripts, and never change a released one.
 - **`src/feedbacks.js`** - Boolean feedbacks for playback state, timer phases (yellow/red warnings), and viewer modes.
+- **`src/actionErrors.js`** - Tracks which buttons' last action failed, by `controlId`. The advanced `actionFailed` feedback draws a red warning triangle (raw RGBA, drawn in code) on those buttons, and `lastActionError` holds the message. `sendActionToApi` reports every result here, and a new config clears them. Failures from Companion's own regex check never reach the module, so they only show in the log.
 - **`src/variables.js`** - Exposes room info, current/next timer details, and time display values.
 - **`src/presets.js`** - Pre-configured button presets for common operations.
 - **`src/config.js`** - Configuration fields and validation (Room ID, API Key, API URL).

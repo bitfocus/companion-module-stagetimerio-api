@@ -39,12 +39,14 @@ export function recordActionResult (instance, controlId, error) {
 }
 
 /**
- * Clears all warning signs, for example after the connection settings change.
+ * Clears all warning signs and empties `lastActionError`, for example after the connection
+ * settings change. Also gives the variable its first value, so it never shows as undefined.
  *
  * @param {object} instance
  * @returns {void}
  */
 export function clearActionResults (instance) {
+  instance.setVariableValues({ [variableType.lastActionError]: '' })
   const failures = failuresOf(instance)
   if (failures.size === 0) return
   failures.clear()

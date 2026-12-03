@@ -78,6 +78,7 @@ describe('action errors: warning sign per button', () => {
     await press(instance, 'bank:1')
     clearActionResults(instance)
     equal(hasFailed(instance, 'bank:1'), false)
+    equal(instance.variables.lastActionError, '')
   })
 
   test('the feedback draws the sign only on the failed button', async () => {
