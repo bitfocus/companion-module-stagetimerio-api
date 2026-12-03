@@ -66,9 +66,9 @@ JSDoc typedefs for TypeScript-like type checking. Key types:
 ## Key Dependencies
 
 - `@companion-module/base` - Companion module framework
-- `@stagetimerio/shared` - Shared Stagetimer utilities
-- `@stagetimerio/timeutils` - Time formatting utilities
 - `socket.io-client` - WebSocket client for real-time updates
+
+Time formatting lives in `src/timeutils/` (vendored, not a dependency).
 
 ## Documentation
 

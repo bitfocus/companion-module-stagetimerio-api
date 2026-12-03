@@ -75,10 +75,12 @@ The following Actions are available:
     Stop a specific timer in the room
 - **Timer: Toggle playback**  
     Toggle (start/stop) a specific timer in the room
-- **Timer: Create new timer**
+- **Timer: Create new timer**  
     Create a new timer in the room
-- **Timer: Update timer**
+- **Timer: Update timer**  
     Update an existing timer in the room
+
+The hours, minutes and seconds of `Timer: Create new timer` and `Timer: Update timer` accept a whole number or a variable that holds one, for example `$(internal:custom_minutes)`. Use it to build a number pad. In `Timer: Update timer`, leave a field empty to keep the timer's current value. Minutes and seconds above 59 are fine: 90 minutes is a 90-minute timer.
 
 The `Timer: *` and `Message: *` actions target either an index (position in the list, starting at 1) or an ID. Use one or the other — if both fields are filled, the ID wins. Both fields accept variables, so setting `Timer ID` to `$(stagetimer:currentTimerId)` and clearing `Timer index` targets the currently selected timer.
 

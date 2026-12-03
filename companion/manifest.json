@@ -2,7 +2,7 @@
   "id": "stagetimerio-api",
   "name": "stagetimer",
   "shortname": "stagetimer",
-  "description": "Stagetimer.io module for Companion v3",
+  "description": "Control Stagetimer.io timers, messages and viewers",
   "version": "0.0.0",
   "license": "MIT",
   "repository": "git+https://github.com/bitfocus/companion-module-stagetimerio-api.git",
@@ -27,8 +27,9 @@
     "Stagetimer API"
   ],
   "keywords": [
-    "Stagetimer",
-    "stagetimer.io",
-    "Timer"
+    "Timer",
+    "Countdown",
+    "Clock",
+    "Stage"
   ]
 }
