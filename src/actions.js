@@ -151,33 +151,27 @@ const actionOptions = {
     },
     {
       id: 'hours',
-      type: 'number',
+      type: 'textinput',
       label: 'Hours',
-      default: 0,
-      required: false,
-      min: 0,
-      max: 999,
-      tooltip: 'Duration (hours).',
+      default: '0',
+      useVariables: true,
+      tooltip: 'Duration (hours). A whole number, or a variable that holds one.',
     },
     {
       id: 'minutes',
-      type: 'number',
+      type: 'textinput',
       label: 'Minutes',
-      default: 10,
-      required: false,
-      min: 0,
-      max: 59,
-      tooltip: 'Duration (minutes).',
+      default: '10',
+      useVariables: true,
+      tooltip: 'Duration (minutes). A whole number, or a variable that holds one.',
     },
     {
       id: 'seconds',
-      type: 'number',
+      type: 'textinput',
       label: 'Seconds',
-      default: 0,
-      required: false,
-      min: 0,
-      max: 59,
-      tooltip: 'Duration (seconds).',
+      default: '0',
+      useVariables: true,
+      tooltip: 'Duration (seconds). A whole number, or a variable that holds one.',
     },
     {
       id: 'wrap_up_yellow',
@@ -601,6 +595,34 @@ export function loadActions (instance) {
   instance.setActionDefinitions(all_actions)
 }
 
+/** Ids of the duration options of the Create/Update timer actions */
+export const durationOptionIds = ['hours', 'minutes', 'seconds']
+
+/**
+ * Turns the `hours`, `minutes` and `seconds` params into whole numbers.
+ * They are text fields so they can hold variables. Blank values are dropped,
+ * like a cleared number field. Modifies the params object in place.
+ *
+ * @param {object} params
+ * @returns {void}
+ * @throws {Error} when a value is not a whole number of 0 or more
+ */
+export function normalizeDurationParams (params) {
+  for (const key of durationOptionIds) {
+    if (!(key in params)) continue
+    const raw = String(params[key]).trim()
+    if (raw === '') {
+      delete params[key]
+      continue
+    }
+    const value = Number(raw)
+    if (!Number.isInteger(value) || value < 0) {
+      throw new Error(`Invalid ${key}: "${raw}". Use a whole number of 0 or more.`)
+    }
+    params[key] = value
+  }
+}
+
 /**
  * Switches the active room by updating the module config
  *
@@ -649,6 +671,8 @@ async function sendActionToApi ({ actionId, options }) {
   convertLabelsToApiFormat(params)
 
   try {
+    normalizeDurationParams(params)
+
     const { message } = await instance.apiClient.send(actionId, params)
 
     instance.log('debug', `API response: ${message}`)

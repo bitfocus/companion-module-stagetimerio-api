@@ -1,4 +1,5 @@
 import { InstanceBase, runEntrypoint, InstanceStatus } from '@companion-module/base'
+import { UpgradeScripts } from './upgrades.js'
 import { initialConfig, validateConfig, configFields } from './config.js'
 import { initialState, updateConnectionState, updateMessageState, startClock, stopClock } from './state.js'
 import { ApiClient } from './api.js'
@@ -84,4 +85,4 @@ export class ModuleInstance extends InstanceBase {
   }
 }
 
-runEntrypoint(ModuleInstance, [])
+runEntrypoint(ModuleInstance, UpgradeScripts)

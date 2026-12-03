@@ -1,6 +1,12 @@
 # Changelog
 
 
+## Unreleased
+
+New features:
+- The hours, minutes and seconds of the `Create timer` and `Update timer` actions accept variables, for example `$(internal:custom_minutes)`. Use it to build a number pad. Existing buttons are upgraded automatically.
+
+
 ## v2.8.0
 
 New features:

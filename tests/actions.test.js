@@ -1,7 +1,8 @@
 import { describe, test } from 'node:test'
-import { deepEqual } from 'node:assert/strict'
+import { deepEqual, throws } from 'node:assert/strict'
 
-import { assignTruthyOptionsToParams, resolveTargetParams } from '../src/actions.js'
+import { assignTruthyOptionsToParams, normalizeDurationParams, resolveTargetParams } from '../src/actions.js'
+import { durationFieldsToText } from '../src/upgrades.js'
 
 /** Helper mirroring what sendActionToApi() does with the action options */
 function toParams (options) {
@@ -54,5 +55,39 @@ describe('actions.resolveTargetParams', () => {
 
   test('leaves other empty text fields untouched', () => {
     deepEqual(toParams({ index: '1', name: '', notes: '' }), { index: '1', name: '', notes: '' })
+  })
+})
+
+describe('actions.normalizeDurationParams', () => {
+  test('turns text into whole numbers', () => {
+    const params = { hours: '1', minutes: ' 30 ', seconds: 0, name: 'x' }
+    normalizeDurationParams(params)
+    deepEqual(params, { hours: 1, minutes: 30, seconds: 0, name: 'x' })
+  })
+
+  test('drops blank values', () => {
+    const params = { hours: '', minutes: '10' }
+    normalizeDurationParams(params)
+    deepEqual(params, { minutes: 10 })
+  })
+
+  test('rejects values that are not whole numbers of 0 or more', () => {
+    throws(() => normalizeDurationParams({ minutes: 'abc' }), /Invalid minutes/)
+    throws(() => normalizeDurationParams({ seconds: '-5' }), /Invalid seconds/)
+    throws(() => normalizeDurationParams({ hours: '1.5' }), /Invalid hours/)
+    throws(() => normalizeDurationParams({ minutes: '$(internal:unknown)' }), /Invalid minutes/)
+  })
+})
+
+describe('upgrades.durationFieldsToText', () => {
+  test('stores old number values as text on create/update timer actions', () => {
+    const actions = [
+      { id: 'a', controlId: 'c', actionId: 'update_timer', options: { hours: 0, minutes: 10, seconds: 0 } },
+      { id: 'b', controlId: 'c', actionId: 'create_timer', options: { hours: '1', minutes: '2', seconds: '3' } },
+      { id: 'd', controlId: 'c', actionId: 'add_time', options: { amount: '1m' } },
+    ]
+    const result = durationFieldsToText({ currentConfig: {} }, { config: null, secrets: null, actions, feedbacks: [] })
+    deepEqual(result.updatedActions.map((a) => a.id), ['a'])
+    deepEqual(result.updatedActions[0].options, { hours: '0', minutes: '10', seconds: '0' })
   })
 })
