@@ -215,7 +215,7 @@ function generateFeedbacks (instance) {
 
     [feedbackType.actionFailed]: {
       name: 'Action failed',
-      description: 'Red warning sign in the corner when the last Stagetimer action of this button failed. Clears when it succeeds. The error is in $(stagetimer:lastActionError) and the log',
+      description: 'The last Stagetimer action of this button failed. Clears when it succeeds again. The error is in $(stagetimer:lastActionError)',
       type: 'advanced',
       options: [],
       callback: (feedback) => hasFailed(instance, feedback.controlId) ? warningIconResult(feedback.image) : {},

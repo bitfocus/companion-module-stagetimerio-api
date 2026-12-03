@@ -239,7 +239,7 @@ The message currently showing on the viewer. These variables are empty while no 
 
 ## Feedbacks
 
-- Action failed: a red warning sign in the corner of a button whose last Stagetimer action failed, for example because of an invalid value or a lost connection. It clears when the button succeeds again or when the connection settings change. The preset buttons have it. To add it to your own buttons, add the `Action failed` feedback last, so it draws on top.
+- Action failed: the last Stagetimer action of the button failed, for example because of an invalid value or a lost connection. Clears when it succeeds again.
 - Blackout mode
 - Connected
 - Flashing
