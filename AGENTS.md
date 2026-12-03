@@ -51,6 +51,8 @@ A timekeeper service (`setInterval` at 250ms) updates playback state while timer
 
 ### Companion Integration
 - **`src/actions.js`** - Defines transport controls (start/stop/reset/next/previous), viewer controls (flash/blackout/focus), timer-specific actions, and message actions. Actions map to API endpoints.
+  - `sendActionToApi` turns options into API params. `assignTruthyOptionsToParams` keeps `''` and `0` (it drops only `null`, `undefined` and `false`), so every new option needs a decision on its empty value. `(Default)` dropdowns (id `0`) are dropped, since the API rejects `0`. On Update timer, empty text fields are dropped unless `Clear empty fields` is on, so the timer keeps its value. Whole-number fields are text with variables and become numbers right before sending.
+  - Changing an option's type or stored value needs an upgrade script in `src/upgrades.js`. Only ever append scripts, and never change a released one.
 - **`src/feedbacks.js`** - Boolean feedbacks for playback state, timer phases (yellow/red warnings), and viewer modes.
 - **`src/variables.js`** - Exposes room info, current/next timer details, and time display values.
 - **`src/presets.js`** - Pre-configured button presets for common operations.
