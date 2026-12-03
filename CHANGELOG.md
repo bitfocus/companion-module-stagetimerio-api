@@ -1,7 +1,7 @@
 # Changelog
 
 
-## Unreleased
+## v2.9.0
 
 New features:
 - New `Action failed` feedback: the last action of the button failed. Clears when it succeeds again. The preset buttons show it as a red warning sign. New variable `$(stagetimer:lastActionError)` with the error message.
