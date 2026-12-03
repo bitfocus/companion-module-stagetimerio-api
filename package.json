@@ -1,6 +1,6 @@
 {
   "name": "stagetimerio-api",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "description": "Control Stagetimer.io timers, messages and viewers",
   "main": "src/index.js",
   "type": "module",
