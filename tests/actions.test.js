@@ -205,3 +205,28 @@ describe('actions: (Default) dropdowns', () => {
     deepEqual(instance.sent.map((s) => s.params), [{ text: 'Hi' }, { text: 'Hi', color: 'red' }])
   })
 })
+
+describe('actions: Update timer leaves empty fields alone', () => {
+  const empty = { name: '', speaker: '', notes: '', start_time: '', finish_time: '' }
+
+  test('empty text fields are not sent, so the timer keeps its values', async () => {
+    const instance = fakeInstance()
+    await instance.definitions.update_timer.callback({ actionId: 'update_timer', options: { index: '2', ...empty, minutes: '10', clear_empty: false } })
+    deepEqual(instance.sent[0].params, { index: '2', minutes: 10 })
+  })
+
+  test('with Clear empty fields on, empty text fields are sent to clear them', async () => {
+    const instance = fakeInstance()
+    await instance.definitions.update_timer.callback({ actionId: 'update_timer', options: { index: '2', ...empty, name: 'Keynote', clear_empty: true } })
+    deepEqual(instance.sent[0].params, { index: '2', name: 'Keynote', speaker: '', notes: '', start_time: '', finish_time: '' })
+  })
+
+  test('a new Update timer button starts with empty duration and wrap-up fields, Create timer keeps its defaults', () => {
+    const { definitions } = fakeInstance()
+    const defaults = (actionId) => Object.fromEntries(definitions[actionId].options
+      .filter((o) => ['hours', 'minutes', 'seconds', 'wrap_up_yellow', 'wrap_up_red', 'clear_empty'].includes(o.id))
+      .map((o) => [o.id, o.default]))
+    deepEqual(defaults('update_timer'), { hours: '', minutes: '', seconds: '', wrap_up_yellow: '', wrap_up_red: '', clear_empty: false })
+    deepEqual(defaults('create_timer'), { hours: '0', minutes: '10', seconds: '0', wrap_up_yellow: '60', wrap_up_red: '15' })
+  })
+})

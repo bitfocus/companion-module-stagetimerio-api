@@ -63,6 +63,9 @@ export const actionIdType = {
  */
 export const wholeNumberOrVariableRegex = '/^\\s*(\\d+|\\$\\([^()]+\\))?\\s*$/'
 
+/** Ids of the Create/Update timer options that take a whole number of 0 or more, as text so they can hold variables */
+export const wholeNumberOptionIds = ['hours', 'minutes', 'seconds', 'wrap_up_yellow', 'wrap_up_red']
+
 /**
  * Dictionary of Action Input Fields ({@link SomeCompanionActionInputField})
  *
@@ -374,6 +377,29 @@ const actionOptions = {
   ],
 }
 
+/** Option id of the Update timer checkbox that clears empty text fields */
+export const clearEmptyOptionId = 'clear_empty'
+
+/** Text fields of Update timer that an empty value leaves alone, unless `clear_empty` is on */
+export const clearableTextOptionIds = ['name', 'speaker', 'notes', 'start_time', 'finish_time']
+
+/**
+ * Update timer options: the Create timer fields, but whole-number fields start empty so a new
+ * button changes nothing it is not told to, plus a checkbox to clear empty text fields.
+ *
+ * @type {SomeCompanionActionInputField[]}
+ */
+const timerUpdateOptions = [
+  ...actionOptions.timerCreate.map((field) => wholeNumberOptionIds.includes(field.id) ? { ...field, default: '' } : field),
+  {
+    id: clearEmptyOptionId,
+    type: 'checkbox',
+    label: 'Clear empty fields',
+    default: false,
+    tooltip: 'Off: empty fields keep the current value of the timer. On: an empty name, speaker, notes, start time or finish time clears it on the timer.',
+  },
+]
+
 
 /**
  * @param { ModuleInstance } instance
@@ -544,7 +570,7 @@ export function loadActions (instance) {
     [actionIdType.update_timer]: {
       name: 'Timer: Update timer',
       description: 'Update an existing timer in the room',
-      options: [...actionOptions.timer, ...actionOptions.timerCreate],
+      options: [...actionOptions.timer, ...timerUpdateOptions],
       callback: actionCallback,
     },
 
@@ -603,9 +629,6 @@ export function loadActions (instance) {
 
   instance.setActionDefinitions(all_actions)
 }
-
-/** Ids of the Create/Update timer options that take a whole number of 0 or more, as text so they can hold variables */
-export const wholeNumberOptionIds = ['hours', 'minutes', 'seconds', 'wrap_up_yellow', 'wrap_up_red']
 
 /**
  * Turns the whole-number params (`hours`, `minutes`, `seconds`, `wrap_up_yellow`,
@@ -679,6 +702,9 @@ async function sendActionToApi ({ actionId, options }) {
   // Leave `(Default)` dropdowns out, so the API uses its default
   dropDefaultChoices(params)
 
+  // Empty text fields keep the timer's value, unless `Clear empty fields` is on
+  dropEmptyTextParams(params)
+
   // Convert label options to labels array format
   convertLabelsToApiFormat(params)
 
@@ -708,6 +734,23 @@ export function assignTruthyOptionsToParams (options) {
     // Note: != null filters both null and undefined (loose equality)
     Object.entries(options).filter(([_key, value]) => value != null && value !== false),
   )
+}
+
+/**
+ * Removes empty text params, unless `clear_empty` is set, and always removes `clear_empty`
+ * itself (it is not an API param). Only Update timer has the checkbox; for other actions the
+ * fields are dropped too, as an empty value never means anything to the API there.
+ *
+ * @param {object} params
+ * @returns {void}
+ */
+export function dropEmptyTextParams (params) {
+  const clear = params[clearEmptyOptionId] === true
+  delete params[clearEmptyOptionId]
+  if (clear) return
+  for (const key of clearableTextOptionIds) {
+    if (params[key] === '') delete params[key]
+  }
 }
 
 /** Ids of the dropdown options that have a `(Default)` choice */

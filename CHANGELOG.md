@@ -8,6 +8,7 @@ New features:
 
 Fixes:
 - `Create timer`, `Update timer` and `Create message` failed with "Invalid value" when `Timer appearance`, `Timer type`, `Timer trigger` or `Text color` was left on `(Default)`, as in the `Create timer` preset. `(Default)` is no longer sent, so Stagetimer uses its default. Broken since v2.3.2.
+- `Update timer` cleared the name, speaker, notes, start time and finish time when those fields were empty. Empty fields now keep the timer's value. To clear them, turn on the new `Clear empty fields` checkbox. A new `Update timer` button also starts with empty hours, minutes, seconds and wrap-up times, so it no longer resets the timer to 10 minutes. Existing buttons keep their values.
 
 
 ## v2.8.0
