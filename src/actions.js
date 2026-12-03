@@ -56,6 +56,13 @@ export const actionIdType = {
 }
 
 /**
+ * Regex for the whole-number fields: empty, digits, or one variable such as `$(internal:custom_minutes)`.
+ * Companion marks the field red in the editor when the text does not match, and on Companion 4.x+
+ * also checks the value after it resolves variables. In Companion's `/pattern/` string format.
+ */
+export const wholeNumberOrVariableRegex = '/^\\s*(\\d+|\\$\\([^()]+\\))?\\s*$/'
+
+/**
  * Dictionary of Action Input Fields ({@link SomeCompanionActionInputField})
  *
  * @type {Object.<string, SomeCompanionActionInputField[]>}
@@ -155,6 +162,7 @@ const actionOptions = {
       label: 'Hours',
       default: '0',
       useVariables: true,
+      regex: wholeNumberOrVariableRegex,
       tooltip: 'Duration (hours). A whole number, or a variable that holds one.',
     },
     {
@@ -163,6 +171,7 @@ const actionOptions = {
       label: 'Minutes',
       default: '10',
       useVariables: true,
+      regex: wholeNumberOrVariableRegex,
       tooltip: 'Duration (minutes). A whole number, or a variable that holds one.',
     },
     {
@@ -171,6 +180,7 @@ const actionOptions = {
       label: 'Seconds',
       default: '0',
       useVariables: true,
+      regex: wholeNumberOrVariableRegex,
       tooltip: 'Duration (seconds). A whole number, or a variable that holds one.',
     },
     {
@@ -179,6 +189,7 @@ const actionOptions = {
       label: 'Wrap up, yellow',
       default: '60',
       useVariables: true,
+      regex: wholeNumberOrVariableRegex,
       tooltip: 'Yellow wrap-up time (in seconds from the end). A whole number, or a variable that holds one.',
     },
     {
@@ -187,6 +198,7 @@ const actionOptions = {
       label: 'Wrap up, red',
       default: '15',
       useVariables: true,
+      regex: wholeNumberOrVariableRegex,
       tooltip: 'Red wrap-up time (in seconds from the end). A whole number, or a variable that holds one.',
     },
     {
@@ -611,11 +623,11 @@ export function normalizeWholeNumberParams (params) {
       delete params[key]
       continue
     }
-    const value = Number(raw)
-    if (!Number.isInteger(value) || value < 0) {
+    // Digits only: Number() alone would also take `0x10`, `1e3` or `-5`
+    if (!/^\d+$/.test(raw)) {
       throw new Error(`Invalid ${key}: "${raw}". Use a whole number of 0 or more.`)
     }
-    params[key] = value
+    params[key] = Number(raw)
   }
 }
 

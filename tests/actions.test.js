@@ -1,7 +1,7 @@
 import { describe, test } from 'node:test'
-import { deepEqual, throws } from 'node:assert/strict'
+import { deepEqual, equal, throws } from 'node:assert/strict'
 
-import { assignTruthyOptionsToParams, loadActions, normalizeWholeNumberParams, resolveTargetParams } from '../src/actions.js'
+import { assignTruthyOptionsToParams, loadActions, normalizeWholeNumberParams, resolveTargetParams, wholeNumberOrVariableRegex } from '../src/actions.js'
 import { UpgradeScripts, durationFieldsToText, wrapUpFieldsToText } from '../src/upgrades.js'
 
 /** Helper mirroring what sendActionToApi() does with the action options */
@@ -77,6 +77,9 @@ describe('actions.normalizeWholeNumberParams', () => {
     throws(() => normalizeWholeNumberParams({ hours: '1.5' }), /Invalid hours/)
     throws(() => normalizeWholeNumberParams({ minutes: '$(internal:unknown)' }), /Invalid minutes/)
     throws(() => normalizeWholeNumberParams({ wrap_up_yellow: '-1' }), /Invalid wrap_up_yellow/)
+    for (const odd of ['0x10', '1e3', '0b11', '+7', '10.0']) {
+      throws(() => normalizeWholeNumberParams({ seconds: odd }), /Invalid seconds/, odd)
+    }
   })
 })
 
@@ -138,7 +141,7 @@ describe('actions: create/update timer durations', () => {
     for (const actionId of ['create_timer', 'update_timer']) {
       for (const key of ['hours', 'minutes', 'seconds', 'wrap_up_yellow', 'wrap_up_red']) {
         const field = definitions[actionId].options.find((option) => option.id === key)
-        deepEqual([field.type, field.useVariables], ['textinput', true], `${actionId}.${key}`)
+        deepEqual([field.type, field.useVariables, field.regex], ['textinput', true, wholeNumberOrVariableRegex], `${actionId}.${key}`)
       }
     }
   })
@@ -160,5 +163,23 @@ describe('actions: create/update timer durations', () => {
     await instance.definitions.update_timer.callback({ actionId: 'update_timer', options: { index: '1', minutes: '$NA' } })
     deepEqual(instance.sent, [])
     deepEqual(instance.logs.filter((l) => l.level === 'error').map((l) => /Invalid minutes/.test(l.text)), [true])
+  })
+})
+
+describe('actions.wholeNumberOrVariableRegex', () => {
+  // Companion's `/pattern/flags` string format
+  const [, pattern, flags] = wholeNumberOrVariableRegex.match(/^\/(.*)\/([a-z]*)$/)
+  const regex = new RegExp(pattern, flags)
+
+  test('accepts blank, digits and a single variable', () => {
+    for (const ok of ['', '0', '10', ' 90 ', '$(internal:custom_minutes)', '$(this:page)', '$(stagetimer:currentTimerId)']) {
+      equal(regex.test(ok), true, ok)
+    }
+  })
+
+  test('rejects text, signs, decimals and numbers mixed with text', () => {
+    for (const bad of ['1asd', '15wefwefewf', 'abc', '-5', '1.5', '0x10', '1e3', '$NA', '1$(internal:x)', '$(a)$(b)']) {
+      equal(regex.test(bad), false, bad)
+    }
   })
 })
