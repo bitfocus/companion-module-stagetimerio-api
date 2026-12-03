@@ -79,3 +79,6 @@ The user-facing documentation lives in the landing page repo:
 `stagetimer-landing/src/pages/docs/integration-with-streamdeck-companion.md`
 
 When updating the docs after code changes, also update the version badge at the top of the file to match the current module version in `package.json`.
+
+- **Feedbacks:** in HELP.md, the landing docs and the changelog, give each feedback one short line on what it means, for example "Action failed: the last Stagetimer action of the button failed." Don't describe how a preset draws it (colors, corners, layering). Each button decides how it looks.
+- **Page template** (`stagetimer-landing/public/files/stagetimer-companion-page.companionconfig`): it must keep working with older module versions, because people import it with whatever module version they have installed. Don't add feedbacks that only a newer module version has; on an older one they show as broken on every button. Guard variables that only a newer version has: `$(x) && $(x) != '$NA'`. Companion turns an unknown variable into the string `"$NA"`, which counts as true.
