@@ -18,7 +18,9 @@ The module connects via the [Stagetimer HTTP RPC API](https://stagetimer.io/docs
 
 See [HELP.md](./companion/HELP.md) for configuration and usage instructions.
 
-**Requirements:** Stagetimer Pro or Premium plan, Room ID, and API Key.
+**Requirements:** Companion 4.2 or newer, a Stagetimer Pro or Premium plan, a Room ID and an API Key.
+
+**Companion compatibility:** `@companion-module/base` stays on `~1.14` (module API 1.14, Companion 4.2+). We move to base 2.x (Companion 4.3+) on or after **2027-04-19**, one year after Companion 4.3 shipped.
 
 ## Development Setup
 
@@ -79,4 +81,4 @@ Refer to the [Companion Module Base Wiki](https://github.com/bitfocus/companion-
    - Click **Submit Version** and choose the git tag you just pushed
    - Mark as prerelease if applicable, then submit for review
 
-6. **Review:** Community volunteers review submissions. Once approved, the new version becomes available to Companion users (v4.0.0+).
+6. **Review:** Community volunteers review submissions. Once approved, the new version becomes available to Companion users (v4.2.0+).

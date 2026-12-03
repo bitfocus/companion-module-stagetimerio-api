@@ -4,13 +4,19 @@ This file gives guidance to coding agents that work in this repository.
 
 ## Project Overview
 
-This is a Bitfocus Companion module for controlling [Stagetimer.io](https://stagetimer.io/) timers remotely. It integrates with Companion v3 using the `@companion-module/base` framework.
+This is a Bitfocus Companion module for controlling [Stagetimer.io](https://stagetimer.io/) timers remotely. It integrates with Companion using the `@companion-module/base` framework.
 
 ## Commands
 
 - `yarn lint` - Run ESLint on `./src`
 - `yarn test` - Run tests using Node.js built-in test runner
 - `yarn package` - Build the module archive (the build copies the `package.json` version into the manifest)
+
+## Companion Compatibility
+
+- `@companion-module/base` is pinned to `~1.14` (module API 1.14), so the module runs on **Companion 4.2 and newer**. Companion refuses to load a module whose API version is newer than it supports.
+- The module relies on API 1.13+ behaviour: Companion resolves variables in `textinput` fields that have `useVariables` before the action callback runs. Don't call `parseVariablesInString` on those fields.
+- **Moving to base 2.x on or after 2027-04-19**, one year after Companion 4.3 (2026-04-19), the first release with module API 2.0. The move drops Companion 4.2. Until that date, don't upgrade base past 1.x and don't use API 2.0 features such as expressions in options.
 
 ## Code Style
 
